@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}{{ object.name }} <span class="text-muted fs-6">{{ object.code }}</span>{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'properties:property_list' %}">العقارات</a>{% endblock %}
+{% block actions %}
+<a class="btn btn-outline-secondary" href="{% url 'properties:property_update' object.pk %}"><i class="bi bi-pencil"></i> تعديل</a>
+<a class="btn btn-outline-secondary" href="{% url 'maintenance:schedule_create' %}?property={{ object.pk }}"><i class="bi bi-arrow-repeat"></i> متابعة دورية</a>
+<a class="btn btn-outline-secondary" href="{% url 'maintenance:invoice_create' %}?property={{ object.pk }}"><i class="bi bi-receipt-cutoff"></i> فاتورة صيانة/خدمة</a>
+<a class="btn btn-gold" href="{% url 'properties:unit_create' %}?property={{ object.pk }}"><i class="bi bi-plus-lg"></i> وحدة</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="mini-stat"><div class="l">المالك</div><div class="v fs-6"><a href="{{ object.owner.get_absolute_url }}">{{ object.owner }}</a></div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="l">النوع / الضريبة</div><div class="v fs-6">{{ object.get_property_type_display }} · {{ object.vat_label }}</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="l">الوحدات</div><div class="v">{{ object.units_count }}</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="l">الإشغال</div><div class="v">{{ object.occupancy }}%</div></div></div>
+</div>
+<div class="card-erp mb-3"><div class="card-h"><h3>الوحدات</h3></div><div class="table-wrap"><table class="table table-erp"><thead><tr><th>الوحدة</th><th>النوع</th><th>الطابق</th><th>الإيجار السنوي</th><th>المستأجر</th><th>الحالة</th></tr></thead><tbody>
+{% for u in units %}<tr><td><a class="row-link" href="{{ u.get_absolute_url }}">{{ u.unit_number }}</a></td><td>{{ u.get_unit_type_display }}</td><td>{{ u.floor|default:"—" }}</td><td><span class="num">{{ u.base_annual_rent|money }}</span></td><td>{{ u.current_contract.tenant|default:"—" }}</td><td>{{ u.occupancy_status|status_badge:u.occupancy_label }}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty">لا توجد وحدات بعد</div></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="row g-3"><div class="col-lg-6"><div class="card-erp h-100"><div class="card-h"><h3>آخر طلبات الصيانة</h3></div><div class="card-b">{% for r in requests %}<div class="timeline-row"><a class="row-link flex-grow-1" href="{{ r.get_absolute_url }}">{{ r.title }}<div class="sub">{{ r.category }}</div></a>{{ r.status|status_badge:r.get_status_display }}</div>{% empty %}<div class="empty">لا توجد طلبات</div>{% endfor %}</div></div></div>
+<div class="col-lg-6"><div class="card-erp h-100"><div class="card-h"><h3>المتابعة الدورية</h3></div><div class="card-b">{% for s in schedules %}<div class="timeline-row"><a class="row-link flex-grow-1" href="{{ s.get_absolute_url }}">{{ s.title }}<div class="sub">{{ s.category }}</div></a><span class="num">{{ s.next_due_date|date:"Y-m-d" }}</span></div>{% empty %}<div class="empty">لا توجد متابعات</div>{% endfor %}</div></div></div></div>
+{% endblock %}

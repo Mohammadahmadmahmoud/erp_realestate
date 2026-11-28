@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}{{ object.title }} {{ object.due_state|status_badge:object.due_state_label }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'maintenance:schedule_list' %}">المتابعة الدورية</a>{% endblock %}
+{% block actions %}<a class="btn btn-outline-secondary" href="{% url 'maintenance:schedule_update' object.pk %}"><i class="bi bi-pencil"></i> تعديل</a>{{ object.actions_html }}{% endblock %}
+{% block content %}
+<div class="card-erp mb-3"><div class="card-b"><div class="dl-grid">
+  <div><div class="k">القسم</div><div class="v">{{ object.category }}</div></div>
+  <div><div class="k">العقار / الوحدة</div><div class="v"><a href="{{ object.property.get_absolute_url }}">{{ object.property.name }}</a>{% if object.unit %} / {{ object.unit.unit_number }}{% endif %}</div></div>
+  <div><div class="k">التكرار</div><div class="v">{{ object.get_frequency_display }}</div></div>
+  <div><div class="k">الموعد القادم</div><div class="v num">{{ object.next_due_date|date:"Y-m-d" }}</div></div>
+  <div><div class="k">آخر تنفيذ</div><div class="v num">{{ object.last_done_date|date:"Y-m-d"|default:"—" }}</div></div>
+  <div><div class="k">المقاول المعتاد</div><div class="v">{{ object.vendor|default:"—" }}</div></div>
+</div></div></div>
+<div class="card-erp"><div class="card-h"><h3>سجل التنفيذ</h3></div><div class="card-b">{% for r in history %}<div class="timeline-row"><a class="row-link" href="{{ r.get_absolute_url }}">{{ r.number }}</a><span class="num ms-auto">{{ r.completed_date|date:"Y-m-d" }}</span></div>{% empty %}<div class="empty">لم يُنفَّذ بعد</div>{% endfor %}</div></div>
+{% endblock %}

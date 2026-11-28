@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}سند صرف جديد{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'accounting:payment_list' %}">سندات الصرف</a>{% endblock %}
+{% block content %}
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <div class="card-erp form-section"><div class="card-h"><h3>المستفيد</h3></div><div class="card-b"><div class="row g-3">
+    {% for field in form %}{% if field.name in "date payee_type owner commission maintenance_invoice payee_name" %}<div class="col-md-6 col-lg-4" data-f="{{ field.name }}"><label class="form-label">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<div class="invalid-msg">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}
+  </div></div></div>
+  <div class="card-erp form-section"><div class="card-h"><h3>المبلغ وطريقة الدفع</h3></div><div class="card-b"><div class="row g-3">
+    {% for field in form %}{% if field.name in "amount method bank_account reference_no" %}<div class="col-md-6 col-lg-4" data-f="{{ field.name }}"><label class="form-label">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for e in field.errors %}<div class="invalid-msg">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}
+    {% for field in form %}{% if field.name == "description" %}{% include "crud/_field.html" %}{% endif %}{% endfor %}
+  </div></div></div>
+  <div class="sticky-actions"><button class="btn btn-gold px-4"><i class="bi bi-check2-circle"></i> إصدار السند</button><a class="btn btn-outline-secondary" href="{% url 'accounting:payment_list' %}">إلغاء</a></div>
+</form>
+{{ form.amounts|json_script:"amounts" }}
+{% endblock %}
+{% block scripts %}<script>
+(function(){
+  var $=function(n){return document.getElementById("id_"+n)}, A=JSON.parse(JSON.parse(document.getElementById("amounts").textContent));
+  var map={owner:["owner"],broker:["commission"],vendor:["maintenance_invoice"],other:["payee_name"]};
+  function sync(){var t=$("payee_type").value;["owner","commission","maintenance_invoice","payee_name"].forEach(function(f){var d=document.querySelector('[data-f="'+f+'"]');d.style.display=(map[t]||[]).indexOf(f)>-1?"block":"none"});
+    var m=$("method").value;["bank_account","reference_no"].forEach(function(f){document.querySelector('[data-f="'+f+'"]').style.display=(m==="cash")?"none":"block"})}
+  function fill(kind,el){if(el.value&&A[kind][el.value])$("amount").value=A[kind][el.value]}
+  $("payee_type").addEventListener("change",sync);$("method").addEventListener("change",sync);
+  $("commission").addEventListener("change",function(){fill("commission",this)});$("maintenance_invoice").addEventListener("change",function(){fill("maintenance_invoice",this)});sync();
+})();
+</script>{% endblock %}

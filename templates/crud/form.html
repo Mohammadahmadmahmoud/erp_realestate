@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load erp %}
+{% block heading %}{% if object %}تعديل {{ singular }}{% else %}إضافة {{ singular }}{% endif %}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url urlbase|add:'_list' %}">{{ title }}</a>{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  {% block form_body %}
+  {% if fieldsets %}
+    {% for legend, names in fieldsets %}
+      <div class="card-erp form-section"><div class="card-h"><h3>{{ legend }}</h3></div><div class="card-b"><div class="row g-3">
+        {% for n in names %}{% with field=form|get_field:n %}{% if field %}{% include "crud/_field.html" %}{% endif %}{% endwith %}{% endfor %}
+      </div></div></div>
+    {% endfor %}
+  {% else %}
+    <div class="card-erp form-section"><div class="card-b"><div class="row g-3">{% for field in form %}{% include "crud/_field.html" %}{% endfor %}</div></div></div>
+  {% endif %}
+  {% endblock %}
+  <div class="sticky-actions">
+    <button class="btn btn-gold px-4" type="submit"><i class="bi bi-check2-circle"></i> حفظ</button>
+    <a class="btn btn-outline-secondary" href="{% if object and object.pk %}{{ object.get_absolute_url }}{% else %}{% url urlbase|add:'_list' %}{% endif %}">إلغاء</a>
+  </div>
+</form>
+{% endblock %}

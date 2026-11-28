@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load erp %}
+{% block actions %}
+  <a class="btn btn-outline-secondary" href="?{% qs_replace export='csv' %}"><i class="bi bi-file-earmark-spreadsheet"></i> تصدير Excel/CSV</a>
+  {% block extra_actions %}{% endblock %}
+  {% if can_add %}<a class="btn btn-gold" href="{% url urlbase|add:'_create' %}"><i class="bi bi-plus-lg"></i> إضافة {{ singular }}</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% if chips %}
+<div class="chips no-print">
+  {% url request.resolver_match.view_name as base_url %}
+  <a class="chip {% if not chip_current %}active{% endif %}" href="{{ request.path }}"><i class="bi bi-grid"></i> الكل</a>
+  {% for c in chips %}<a class="chip {% if chip_current == c.value %}active{% endif %}" href="?{% qs_replace category=c.value page=1 %}"><i class="bi {{ c.icon }}"></i> {{ c.label }}</a>{% endfor %}
+</div>
+{% endif %}
+{% include "crud/_filter.html" %}
+{% if summary %}
+<div class="summary-strip">
+  {% for label, value in summary %}<div class="summary-item"><div class="l">{{ label }}</div><div class="v"><span class="num">{{ value }}</span></div></div>{% endfor %}
+</div>
+{% endif %}
+<div class="card-erp">
+  <div class="card-h"><h2>{{ title }} <span class="text-muted fs-6 fw-normal">({{ total }})</span></h2></div>
+  <div class="table-wrap">
+  <table class="table table-erp align-middle">
+    <thead><tr>{% for col in columns %}<th>{{ col.label }}</th>{% endfor %}{% if can_edit or can_delete %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for obj in object_list %}
+      <tr>
+        {% for col in columns %}<td>{% cell obj col %}</td>{% endfor %}
+        {% if can_edit or can_delete %}
+        <td class="row-actions">
+          {% if can_edit %}<a class="btn btn-sm btn-outline-secondary btn-icon" title="تعديل" href="{% url urlbase|add:'_update' obj.pk %}"><i class="bi bi-pencil"></i></a>{% endif %}
+          {% if can_delete %}<a class="btn btn-sm btn-outline-danger btn-icon" title="حذف" href="{% url urlbase|add:'_delete' obj.pk %}"><i class="bi bi-trash"></i></a>{% endif %}
+        </td>{% endif %}
+      </tr>
+    {% empty %}
+      <tr><td colspan="{{ columns|length|add:1 }}"><div class="empty"><i class="bi bi-inbox"></i>لا توجد بيانات{% if filter_active %} مطابقة للتصفية{% endif %}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if is_paginated %}
+  <div class="card-b d-flex justify-content-between align-items-center flex-wrap gap-2 no-print">
+    <span class="text-muted small">صفحة {{ page_obj.number }} من {{ paginator.num_pages }}</span>
+    <ul class="pagination mb-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{% qs_replace page=page_obj.previous_page_number %}"><i class="bi bi-chevron-right"></i></a></li>{% endif %}
+      {% for n in paginator.page_range %}{% if n == page_obj.number %}<li class="page-item active"><span class="page-link">{{ n }}</span></li>{% elif n > page_obj.number|add:'-3' and n < page_obj.number|add:'3' %}<li class="page-item"><a class="page-link" href="?{% qs_replace page=n %}">{{ n }}</a></li>{% endif %}{% endfor %}
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{% qs_replace page=page_obj.next_page_number %}"><i class="bi bi-chevron-left"></i></a></li>{% endif %}
+    </ul>
+  </div>{% endif %}
+</div>
+{% endblock %}

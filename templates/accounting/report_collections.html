@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}تقرير التحصيل <span class="text-muted fs-6 num">{{ d_from|date:"Y-m-d" }} → {{ d_to|date:"Y-m-d" }}</span>{% endblock %}
+{% block crumbs %}<a href="{% url 'accounting:reports' %}">التقارير</a>{% endblock %}
+{% block content %}
+{% include "accounting/_report_form.html" %}
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="mini-stat"><div class="l">إجمالي المقبوض</div><div class="v num">{{ tot.amount|money }}</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="l">منها ضريبة</div><div class="v num">{{ tot.vat|money }}</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="l">الصافي بدون ضريبة</div><div class="v num">{{ tot.net|money }}</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="l">حسب الطريقة</div>{% for m, v in by_method.items %}<div class="small">{{ m }}: <b class="num">{{ v|money }}</b></div>{% empty %}—{% endfor %}</div></div>
+</div>
+<div class="card-erp"><div class="table-wrap"><table class="table table-erp"><thead><tr><th>السند</th><th>التاريخ</th><th>المستأجر</th><th>العقد</th><th>الطريقة</th><th>الإجمالي</th><th>الضريبة</th><th>الصافي</th></tr></thead><tbody>
+{% for x in rows %}<tr><td><a class="row-link" href="{{ x.r.get_absolute_url }}">{{ x.r.number }}</a></td><td><span class="num">{{ x.r.date|date:"Y-m-d" }}</span></td><td>{{ x.r.tenant }}</td><td>{{ x.r.contract.number|default:"—" }}</td><td>{{ x.r.get_method_display }}</td><td><span class="num">{{ x.r.amount|money }}</span></td><td><span class="num">{{ x.vat|money }}</span></td><td><span class="num">{{ x.net|money }}</span></td></tr>
+{% empty %}<tr><td colspan="8"><div class="empty">لا توجد سندات في الفترة</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

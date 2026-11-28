@@ -1,0 +1,15 @@
+{% extends "crud/form.html" %}
+{% block heading %}إعدادات الشركة{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a>{% endblock %}
+{% block form_body %}
+<div class="card-erp form-section"><div class="card-h"><h3>هوية الشركة</h3></div><div class="card-b"><div class="row g-3">
+  {% for field in form %}{% if field.name in "name,trn,phone,email,address,logo" %}{% include "crud/_field.html" %}{% endif %}{% endfor %}
+</div></div></div>
+<div class="card-erp form-section"><div class="card-h"><h3>الضريبة والعملة</h3></div><div class="card-b"><div class="row g-3">
+  {% for field in form %}{% if field.name in "vat_rate,currency,currency_name" %}{% include "crud/_field.html" %}{% endif %}{% endfor %}
+</div></div></div>
+<div class="card-erp form-section"><div class="card-h"><h3>بنود العقد الافتراضية</h3></div><div class="card-b"><div class="row g-3">
+  {% for field in form %}{% if field.name == "default_terms" %}{% include "crud/_field.html" %}{% endif %}{% endfor %}
+  <div class="col-12"><div class="callout info">تُنسخ هذه البنود إلى كل عقد جديد ويمكن تحريرها داخل كل عقد. يُنصح بمراجعتها قانونياً قبل الاعتماد.</div></div>
+</div></div></div>
+{% endblock %}

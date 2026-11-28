@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static erp %}
+{% block page_head %}{% endblock %}
+{% block content %}
+<div class="hero mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+  <div><h2>مرحباً {{ request.user.get_full_name|default:request.user.get_username }} 👋</h2>
+  <p>نظرة سريعة على أداء المحفظة العقارية اليوم <span class="num">{{ today|date:"Y-m-d" }}</span></p></div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if can_fin %}<a class="btn btn-gold" href="{% url 'accounting:receipt_create' %}"><i class="bi bi-receipt"></i> سند قبض</a>{% endif %}
+    {% if can_con %}<a class="btn btn-light" href="{% url 'contracts:contract_create' %}"><i class="bi bi-file-earmark-plus"></i> عقد جديد</a>{% endif %}
+    {% if can_mnt %}<a class="btn btn-light" href="{% url 'maintenance:request_create' %}"><i class="bi bi-tools"></i> طلب صيانة</a>{% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="card-erp kpi"><div class="ico t-primary"><i class="bi bi-buildings"></i></div><div><div class="val">{{ properties_count }}</div><div class="lbl">عقار نشط · {{ units_count }} وحدة</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card-erp kpi"><div class="ico t-success"><i class="bi bi-pie-chart"></i></div><div class="w-100"><div class="val">{{ occupancy }}<small>%</small></div><div class="lbl">نسبة الإشغال · {{ occupied }} مؤجرة / {{ vacant }} شاغرة</div><div class="progress mt-2"><div class="progress-bar" style="width:{{ occupancy }}%"></div></div></div></div></div>
+  {% if can_con or can_fin %}
+  <div class="col-6 col-xl-3"><a class="kpi-link" href="{% url 'contracts:installment_list' %}?state=overdue"><div class="card-erp kpi"><div class="ico t-danger"><i class="bi bi-exclamation-octagon"></i></div><div><div class="val num">{{ overdue_total|money }} <small>{{ currency }}</small></div><div class="lbl">متأخرات الإيجار · {{ overdue_count }} دفعة</div></div></div></a></div>
+  <div class="col-6 col-xl-3"><div class="card-erp kpi"><div class="ico t-warning"><i class="bi bi-calendar2-week"></i></div><div><div class="val num">{{ due_month_total|money }} <small>{{ currency }}</small></div><div class="lbl">مستحق هذا الشهر · {{ due_month_count }} دفعة</div></div></div></div>
+  {% endif %}
+  {% if can_fin %}
+  <div class="col-6 col-xl-3"><div class="card-erp kpi"><div class="ico t-success"><i class="bi bi-cash-coin"></i></div><div><div class="val num">{{ collected_month|money }} <small>{{ currency }}</small></div><div class="lbl">المحصّل هذا الشهر</div></div></div></div>
+  <div class="col-6 col-xl-3"><a class="kpi-link" href="{% url 'accounting:commission_list' %}?status=unpaid"><div class="card-erp kpi"><div class="ico t-gold"><i class="bi bi-percent"></i></div><div><div class="val num">{{ unpaid_commissions|money }} <small>{{ currency }}</small></div><div class="lbl">عمولات سماسرة غير مدفوعة</div></div></div></a></div>
+  {% endif %}
+  {% if can_con %}
+  <div class="col-6 col-xl-3"><a class="kpi-link" href="{% url 'contracts:contract_list' %}?expiring=60"><div class="card-erp kpi"><div class="ico t-purple"><i class="bi bi-hourglass-split"></i></div><div><div class="val">{{ expiring_count }}</div><div class="lbl">عقود تنتهي خلال 60 يوماً · ساري {{ active_contracts }}</div></div></div></a></div>
+  {% endif %}
+  {% if can_mnt %}
+  <div class="col-6 col-xl-3"><a class="kpi-link" href="{% url 'maintenance:request_list' %}"><div class="card-erp kpi"><div class="ico t-info"><i class="bi bi-tools"></i></div><div><div class="val">{{ open_requests }}</div><div class="lbl">طلبات صيانة مفتوحة · {{ urgent_requests }} عاجلة/عالية</div></div></div></a></div>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  {% if can_fin %}
+  <div class="col-lg-8"><div class="card-erp h-100"><div class="card-h"><h3>التحصيل خلال آخر 6 أشهر</h3></div><div class="card-b"><canvas id="chColl" height="110"></canvas></div></div></div>
+  {% endif %}
+  <div class="{% if can_fin %}col-lg-4{% else %}col-12{% endif %}"><div class="card-erp h-100"><div class="card-h"><h3>إشغال الوحدات</h3></div><div class="card-b d-grid place-items-center"><canvas id="chOcc" height="180"></canvas></div></div></div>
+</div>
+
+<div class="row g-3">
+  {% if can_con or can_fin %}
+  <div class="col-xl-7"><div class="card-erp h-100"><div class="card-h"><h3>أقدم الدفعات المتأخرة</h3><a href="{% url 'contracts:installment_list' %}?state=overdue" class="small">عرض الكل</a></div>
+    <div class="table-wrap"><table class="table table-erp"><thead><tr><th>العقد / المستأجر</th><th>الاستحقاق</th><th>المتبقي</th><th></th></tr></thead><tbody>
+    {% for i in overdue_rows %}<tr><td><a class="row-link" href="{{ i.contract.get_absolute_url }}">{{ i.contract.number }}</a><div class="sub">{{ i.contract.tenant }} · {{ i.contract.unit }}</div></td><td><span class="num">{{ i.due_date|date:"Y-m-d" }}</span><div class="sub text-danger">متأخرة {{ i.days_overdue }} يوم</div></td><td><span class="num fw-bold">{{ i.balance|money }}</span></td><td class="text-end">{{ i.actions_html }}</td></tr>
+    {% empty %}<tr><td colspan="4"><div class="empty"><i class="bi bi-emoji-smile"></i>لا توجد متأخرات 🎉</div></td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+  <div class="col-xl-5"><div class="card-erp h-100"><div class="card-h"><h3>عقود قاربت على الانتهاء</h3><a href="{% url 'contracts:contract_list' %}?expiring=60" class="small">عرض الكل</a></div>
+    <div class="card-b">{% for c in expiring %}<div class="timeline-row"><div class="flex-grow-1"><a class="row-link" href="{{ c.get_absolute_url }}">{{ c.tenant }}</a><div class="sub">{{ c.unit }}</div></div><div class="text-end"><span class="num">{{ c.end_date|date:"Y-m-d" }}</span><div class="sub">بعد {{ c.days_left }} يوم</div></div><a class="btn btn-sm btn-outline-secondary align-self-center" href="{% url 'contracts:contract_renew' c.pk %}">تجديد</a></div>
+    {% empty %}<div class="empty"><i class="bi bi-check2-circle"></i>لا توجد عقود قريبة الانتهاء</div>{% endfor %}</div></div></div>
+  {% endif %}
+  {% if can_mnt %}
+  <div class="col-xl-6"><div class="card-erp h-100"><div class="card-h"><h3>المتابعة الدورية القادمة</h3><a href="{% url 'maintenance:schedule_list' %}?state=month" class="small">عرض الكل</a></div>
+    <div class="card-b">{% for s in schedule_rows %}<div class="timeline-row"><div class="flex-grow-1"><a class="row-link" href="{{ s.get_absolute_url }}">{{ s.title }}</a><div class="sub">{{ s.property.name }} · {{ s.category.name }}</div></div><span class="st st-{% if s.due_state == 'overdue' %}danger{% elif s.due_state == 'due' %}warning{% else %}info{% endif %}">{{ s.due_state_label }}</span></div>
+    {% empty %}<div class="empty"><i class="bi bi-check2-circle"></i>لا توجد متابعات قريبة</div>{% endfor %}</div></div></div>
+  <div class="col-xl-6"><div class="card-erp h-100"><div class="card-h"><h3>طلبات صيانة مفتوحة</h3><a href="{% url 'maintenance:request_list' %}" class="small">عرض الكل</a></div>
+    <div class="card-b">{% for r in request_rows %}<div class="timeline-row"><div class="flex-grow-1"><a class="row-link" href="{{ r.get_absolute_url }}">{{ r.title }}</a><div class="sub">{{ r.property.name }} · {{ r.category.name }}</div></div>{{ r.priority|status_badge:r.get_priority_display }}</div>
+    {% empty %}<div class="empty"><i class="bi bi-check2-circle"></i>لا توجد طلبات مفتوحة</div>{% endfor %}</div></div></div>
+  {% endif %}
+  {% if can_fin %}
+  <div class="col-12"><div class="card-erp"><div class="card-h"><h3>آخر سندات القبض</h3><a href="{% url 'accounting:receipt_list' %}" class="small">عرض الكل</a></div>
+    <div class="table-wrap"><table class="table table-erp"><tbody>{% for r in recent_receipts %}<tr><td><a class="row-link" href="{{ r.get_absolute_url }}">{{ r.number }}</a></td><td>{{ r.tenant }}</td><td>{{ r.get_method_display }}</td><td><span class="num">{{ r.date|date:"Y-m-d" }}</span></td><td><span class="num fw-bold">{{ r.amount|money }}</span></td></tr>{% empty %}<tr><td><div class="empty">لا توجد سندات</div></td></tr>{% endfor %}</tbody></table></div></div></div>
+  {% endif %}
+</div>
+{{ chart_json|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/js/chart.umd.js' %}"></script>
+<script>
+(function(){
+  var d = JSON.parse(document.getElementById("chart-data").textContent);
+  Chart.defaults.font.family = "Cairo, sans-serif"; Chart.defaults.color = "#6a788c";
+  var c = document.getElementById("chColl");
+  if (c && d.collections) new Chart(c, {type:"bar", data:{labels:d.collections.labels, datasets:[{label:"المحصّل", data:d.collections.values, backgroundColor:"#c9a24b", borderRadius:8, maxBarThickness:46}]},
+    options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{color:"#eef1f6"}}, x:{grid:{display:false}}}}});
+  new Chart(document.getElementById("chOcc"), {type:"doughnut", data:{labels:d.occupancy.labels, datasets:[{data:d.occupancy.values, backgroundColor:["#0f2742","#e3e8f0"], borderWidth:0}]}, options:{cutout:"68%", plugins:{legend:{position:"bottom"}}}});
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}{{ object }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'accounting:bank_list' %}">الحسابات البنكية</a>{% endblock %}
+{% block actions %}<a class="btn btn-outline-secondary" href="{% url 'accounting:bank_update' object.pk %}"><i class="bi bi-pencil"></i> تعديل</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="mini-stat"><div class="l">الرصيد الافتتاحي</div><div class="v num">{{ object.opening_balance|money }}</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="l">إجمالي الوارد</div><div class="v num text-success">{{ object.total_in|money }}</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="l">إجمالي الصادر</div><div class="v num text-danger">{{ object.total_out|money }}</div></div></div>
+  <div class="col-md-3"><div class="mini-stat"><div class="l">الرصيد الحالي</div><div class="v num">{{ object.balance|money }} {{ object.currency }}</div></div></div>
+</div>
+<div class="card-erp mb-3"><div class="card-b"><div class="dl-grid"><div><div class="k">اسم الحساب</div><div class="v">{{ object.account_name }}</div></div><div><div class="k">رقم الحساب</div><div class="v num">{{ object.account_number }}</div></div><div><div class="k">IBAN</div><div class="v num">{{ object.iban|default:"—" }}</div></div><div><div class="k">SWIFT</div><div class="v num">{{ object.swift|default:"—" }}</div></div></div></div></div>
+<div class="card-erp"><div class="card-h"><h3>آخر الحركات</h3></div><div class="table-wrap"><table class="table table-erp"><thead><tr><th>التاريخ</th><th>السند</th><th>الطرف</th><th>وارد</th><th>صادر</th></tr></thead><tbody>
+{% for d, kind, no, who, amt, o in moves %}<tr><td><span class="num">{{ d|date:"Y-m-d" }}</span></td><td><a class="row-link" href="{{ o.get_absolute_url }}">{{ no }}</a></td><td>{{ who }}</td><td>{% if kind == 'in' %}<span class="num text-success">{{ amt|money }}</span>{% endif %}</td><td>{% if kind == 'out' %}<span class="num text-danger">{{ amt|money }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty">لا توجد حركات</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load erp %}
+{% block heading %}{{ object }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url urlbase|add:'_list' %}">{{ title }}</a>{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline-secondary" href="{% url urlbase|add:'_update' object.pk %}"><i class="bi bi-pencil"></i> تعديل</a>
+  {% if can_delete %}<a class="btn btn-outline-danger" href="{% url urlbase|add:'_delete' object.pk %}"><i class="bi bi-trash"></i> حذف</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="card-erp"><div class="card-b"><div class="dl-grid">
+  {% for col in fields %}<div><div class="k">{{ col.label }}</div><div class="v">{% cell object col %}</div></div>{% endfor %}
+</div></div></div>
+{% endblock %}

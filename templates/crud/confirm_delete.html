@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block heading %}حذف {{ singular }}{% endblock %}
+{% block content %}
+<div class="card-erp" style="max-width:640px"><div class="card-b text-center py-5">
+  <div class="kpi-ico t-danger mx-auto mb-3" style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:1.8rem"><i class="bi bi-trash3"></i></div>
+  <h3 class="mb-2">هل أنت متأكد من الحذف؟</h3>
+  <p class="text-muted">سيتم حذف «{{ object }}» نهائياً. إن كانت هناك سجلات مرتبطة فسيمنع النظام الحذف، وبإمكانك تعطيله بدلاً من ذلك.</p>
+  <form method="post" class="d-flex justify-content-center gap-2">{% csrf_token %}
+    <button class="btn btn-danger px-4" type="submit">نعم، احذف</button>
+    <a class="btn btn-outline-secondary" href="{% if object.get_absolute_url %}{{ object.get_absolute_url }}{% else %}{% url urlbase|add:'_list' %}{% endif %}">تراجع</a>
+  </form>
+</div></div>
+{% endblock %}

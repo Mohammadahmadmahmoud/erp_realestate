@@ -1,0 +1,49 @@
+{% extends "crud/form.html" %}
+{% block form_body %}
+{{ block.super }}
+<div class="card-erp form-section" id="preview" style="position:relative">
+  <div class="card-h"><h3><i class="bi bi-calculator me-2"></i>ملخص الدفعات المتوقعة</h3></div>
+  <div class="card-b"><div class="row g-3 text-center">
+    <div class="col-6 col-md-3"><div class="mini-stat"><div class="l">إجمالي الإيجار (بدون ضريبة)</div><div class="v num" id="pv-total">—</div></div></div>
+    <div class="col-6 col-md-3"><div class="mini-stat"><div class="l">عدد الدفعات</div><div class="v num" id="pv-count">—</div></div></div>
+    <div class="col-6 col-md-3"><div class="mini-stat"><div class="l">قيمة الدفعة + الضريبة</div><div class="v num" id="pv-each">—</div></div></div>
+    <div class="col-6 col-md-3"><div class="mini-stat"><div class="l">إجمالي بعد الضريبة</div><div class="v num" id="pv-grand">—</div></div></div>
+  </div>
+  <div class="callout info mt-3 mb-0" id="pv-unit" style="display:none"></div>
+  <div class="form-text mt-2">يُولَّد جدول الدفعات تلقائياً بعد الحفظ، وتتحمل الدفعة الأخيرة فرق التقريب.</div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById("id_" + id); };
+  var rentTouched = {% if object %}true{% else %}false{% endif %};
+  function num(el){ return parseFloat(el && el.value) || 0; }
+  function calc(){
+    var months = num($("duration_months")), rent = num($("annual_rent")), interval = num($("payment_interval")) || 1;
+    var tax = $("is_taxable").checked, rate = tax ? num($("vat_rate")) : 0;
+    var total = rent * months / 12, cnt = months ? Math.ceil(months / interval) : 0;
+    var each = cnt ? total / cnt : 0, vat = each * rate / 100;
+    document.getElementById("pv-total").textContent = ERP.fmt(total);
+    document.getElementById("pv-count").textContent = cnt;
+    document.getElementById("pv-each").textContent = ERP.fmt(each + vat);
+    document.getElementById("pv-grand").textContent = ERP.fmt(total + total * rate / 100);
+  }
+  ["annual_rent","duration_months","payment_interval","is_taxable","vat_rate"].forEach(function(n){
+    var el = $(n); if (el) { el.addEventListener("input", calc); el.addEventListener("change", calc); } });
+  $("annual_rent").addEventListener("input", function(){ rentTouched = true; });
+  $("unit").addEventListener("change", function(){
+    if (!this.value) return;
+    fetch("/api/unit/" + this.value + "/", {credentials:"same-origin"}).then(function(r){return r.json();}).then(function(d){
+      if (!rentTouched || !num($("annual_rent"))) $("annual_rent").value = d.rent;
+      $("is_taxable").checked = d.taxable;
+      var box = document.getElementById("pv-unit"); box.style.display = "block";
+      box.innerHTML = "العقار: <b>" + d.property + "</b> — " + (d.taxable ? "خاضع لضريبة القيمة المضافة" : "غير خاضع للضريبة") +
+        (d.occupied ? ' — <b class="text-danger">تنبيه: الوحدة مؤجرة حالياً بعقد ساري</b>' : "");
+      calc();
+    });
+  });
+  calc();
+})();
+</script>
+{% endblock %}

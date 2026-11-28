@@ -1,0 +1,34 @@
+{% load static %}<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول</title>
+<link rel="stylesheet" href="{% static 'vendor/css/bootstrap.rtl.min.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/css/bootstrap-icons.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/erp.css' %}"></head>
+<body>
+<div class="login-wrap">
+  <section class="login-art">
+    <div class="d-flex align-items-center gap-3"><span class="brand-mark"><i class="bi bi-building-fill"></i></span><strong class="fs-5">نظام إدارة العقارات</strong></div>
+    <div>
+      <h1>إدارة أملاك عملائك<br>بدقّة محاسبية وسهولة تشغيل</h1>
+      <p>عقود وجداول دفعات وضريبة قيمة مضافة وسندات وصيانة دورية — كل شيء في مكان واحد.</p>
+      <ul>
+        <li><i class="bi bi-file-earmark-text"></i>عقود قابلة للتحرير والطباعة مع جدولة تلقائية للدفعات</li>
+        <li><i class="bi bi-calendar2-plus"></i>إعادة جدولة المتأخرات وترحيلها للشهر المقبل</li>
+        <li><i class="bi bi-receipt"></i>سندات قبض وصرف وتسليم وعمولات السماسرة</li>
+        <li><i class="bi bi-tools"></i>صيانة ومتابعة دورية وفواتير الخدمات لكل عقار</li>
+      </ul>
+    </div>
+    <small class="text-white-50">© {% now "Y" %}</small>
+  </section>
+  <section class="login-form">
+    <form class="login-box" method="post">{% csrf_token %}
+      <h2 class="fw-bold mb-1" style="color:var(--navy)">مرحباً بعودتك</h2>
+      <p class="text-muted mb-4">سجّل دخولك للمتابعة</p>
+      {% if form.errors %}<div class="alert alert-danger">اسم المستخدم أو كلمة المرور غير صحيحة.</div>{% endif %}
+      <div class="mb-3"><label class="form-label">اسم المستخدم</label><input class="form-control form-control-lg" name="username" autofocus required autocomplete="username"></div>
+      <div class="mb-4"><label class="form-label">كلمة المرور</label><input class="form-control form-control-lg" type="password" name="password" required autocomplete="current-password"></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-navy btn-lg w-100" type="submit">دخول <i class="bi bi-arrow-left ms-1"></i></button>
+    </form>
+  </section>
+</div></body></html>

@@ -1,0 +1,17 @@
+{% if filter.form.fields %}
+<form method="get" class="card-erp filter-card no-print">
+  {% for k, v in request.GET.items %}{% if k == 'export' %}{% endif %}{% endfor %}
+  <div class="row g-3 align-items-end">
+    {% for field in filter.form %}
+      <div class="{% if field.name == 'q' %}col-12 col-lg-4{% else %}col-6 col-md-4 col-lg-2{% endif %}">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <div class="col-12 col-lg-auto d-flex gap-2 ms-auto">
+      <button class="btn btn-navy" type="submit"><i class="bi bi-funnel"></i> تصفية</button>
+      {% if filter_active %}<a class="btn btn-outline-secondary" href="{{ request.path }}"><i class="bi bi-x-lg"></i> مسح</a>{% endif %}
+    </div>
+  </div>
+</form>
+{% endif %}

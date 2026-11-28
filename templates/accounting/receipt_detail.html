@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}سند قبض {{ object.number }} {{ object.status|status_badge:object.get_status_display }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'accounting:receipt_list' %}">سندات القبض</a>{% endblock %}
+{% block actions %}<a class="btn btn-outline-secondary" target="_blank" href="{% url 'accounting:receipt_print' object.pk %}"><i class="bi bi-printer"></i> طباعة</a>
+{% if object.status == 'valid' %}<button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle"></i> إلغاء السند</button>{% endif %}{% endblock %}
+{% block content %}
+<div class="card-erp mb-3"><div class="card-b"><div class="dl-grid">
+  <div><div class="k">التاريخ</div><div class="v num">{{ object.date|date:"Y-m-d" }}</div></div>
+  <div><div class="k">المستأجر</div><div class="v"><a href="{{ object.tenant.get_absolute_url }}">{{ object.tenant }}</a></div></div>
+  <div><div class="k">العقد</div><div class="v">{% if object.contract %}<a href="{{ object.contract.get_absolute_url }}">{{ object.contract.number }}</a>{% else %}—{% endif %}</div></div>
+  <div><div class="k">الغرض</div><div class="v">{{ object.get_purpose_display }}</div></div>
+  <div><div class="k">طريقة الدفع</div><div class="v">{{ object.get_method_display }}</div></div>
+  {% if object.bank_account %}<div><div class="k">الحساب البنكي</div><div class="v"><a href="{{ object.bank_account.get_absolute_url }}">{{ object.bank_account }}</a></div></div>{% endif %}
+  {% if object.reference_no %}<div><div class="k">رقم الحوالة</div><div class="v num">{{ object.reference_no }}</div></div>{% endif %}
+  {% if object.cheque_no %}<div><div class="k">الشيك</div><div class="v num">{{ object.cheque_no }} {{ object.cheque_date|date:"Y-m-d" }} {{ object.cheque_bank }}</div></div>{% endif %}
+  <div><div class="k">المبلغ</div><div class="v fs-5 num">{{ object.amount|money }} {{ currency }}</div><div class="sub">{{ object.amount|words }}</div></div>
+  {% if object.unallocated > 0 and object.purpose == 'rent' %}<div><div class="k">دفعة مقدمة (غير موزعة)</div><div class="v num text-warning">{{ object.unallocated|money }}</div></div>{% endif %}
+  {% if object.status == 'cancelled' %}<div><div class="k">سبب الإلغاء</div><div class="v">{{ object.cancel_reason|default:"—" }}</div></div>{% endif %}
+</div>{% if object.notes %}<hr><div class="k">البيان</div><div>{{ object.notes }}</div>{% endif %}</div></div>
+<div class="card-erp"><div class="card-h"><h3>الدفعات المسددة بهذا السند</h3></div><div class="table-wrap"><table class="table table-erp"><thead><tr><th>العقد</th><th>الدفعة</th><th>الاستحقاق</th><th>المبلغ المسدد</th></tr></thead><tbody>
+{% for a in allocations %}<tr><td>{{ a.installment.contract.number }}</td><td>{{ a.installment.label|default:a.installment.seq }}</td><td><span class="num">{{ a.installment.due_date|date:"Y-m-d" }}</span></td><td><span class="num">{{ a.amount|money }}</span></td></tr>{% empty %}<tr><td colspan="4"><div class="empty">لم يُوزَّع على دفعات</div></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="modal fade" id="cancelModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" action="{% url 'accounting:receipt_cancel' object.pk %}">{% csrf_token %}
+<div class="modal-header"><h5 class="modal-title">إلغاء السند {{ object.number }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><p class="text-muted">سيُعكس أثر السند على الدفعات وتعود لحالتها السابقة، ويبقى السند ظاهراً كملغي للتدقيق.</p><label class="form-label">سبب الإلغاء</label><input class="form-control" name="reason"></div>
+<div class="modal-footer"><button class="btn btn-danger">تأكيد الإلغاء</button></div></form></div></div>
+{% endblock %}

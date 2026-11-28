@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}{{ object }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'properties:unit_list' %}">الوحدات</a>{% endblock %}
+{% block actions %}
+<a class="btn btn-outline-secondary" href="{% url 'properties:unit_update' object.pk %}"><i class="bi bi-pencil"></i> تعديل</a>
+<a class="btn btn-outline-secondary" href="{% url 'maintenance:request_create' %}?property={{ object.property_id }}&unit={{ object.pk }}"><i class="bi bi-tools"></i> طلب صيانة</a>
+<a class="btn btn-gold" href="{% url 'contracts:contract_create' %}?unit={{ object.pk }}"><i class="bi bi-file-earmark-plus"></i> عقد جديد</a>{% endblock %}
+{% block content %}
+<div class="card-erp mb-3"><div class="card-b"><div class="dl-grid">
+  <div><div class="k">العقار</div><div class="v"><a href="{{ object.property.get_absolute_url }}">{{ object.property.name }}</a></div></div>
+  <div><div class="k">النوع</div><div class="v">{{ object.get_unit_type_display }}</div></div>
+  <div><div class="k">الطابق</div><div class="v">{{ object.floor|default:"—" }}</div></div>
+  <div><div class="k">المساحة</div><div class="v">{{ object.area_sqm|default:"—" }} م²</div></div>
+  <div><div class="k">الإيجار السنوي المعتمد</div><div class="v num">{{ object.base_annual_rent|money }}</div></div>
+  <div><div class="k">الضريبة</div><div class="v">{{ object.property.vat_label }}</div></div>
+  <div><div class="k">الحالة</div><div class="v">{{ object.occupancy_status|status_badge:object.occupancy_label }}</div></div>
+</div></div></div>
+<div class="card-erp mb-3"><div class="card-h"><h3>العقود</h3></div><div class="table-wrap"><table class="table table-erp"><thead><tr><th>العقد</th><th>المستأجر</th><th>الفترة</th><th>الإيجار</th><th>الحالة</th></tr></thead><tbody>
+{% for c in contracts %}<tr><td><a class="row-link" href="{{ c.get_absolute_url }}">{{ c.number }}</a></td><td>{{ c.tenant }}</td><td><span class="num">{{ c.start_date|date:"Y-m-d" }} → {{ c.end_date|date:"Y-m-d" }}</span></td><td><span class="num">{{ c.annual_rent|money }}</span></td><td>{{ c.status|status_badge:c.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty">لا توجد عقود</div></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="row g-3"><div class="col-lg-6"><div class="card-erp h-100"><div class="card-h"><h3>حسابات الخدمات</h3></div><div class="card-b">{% for u in object.utilities.all %}<div class="timeline-row"><strong>{{ u.get_kind_display }}</strong><span class="text-muted">{{ u.provider }}</span><span class="num ms-auto">{{ u.account_number }}</span></div>{% empty %}<div class="empty">لا توجد حسابات مسجلة (أضفها من لوحة الإدارة)</div>{% endfor %}</div></div></div>
+<div class="col-lg-6"><div class="card-erp h-100"><div class="card-h"><h3>فواتير الصيانة والخدمات</h3></div><div class="card-b">{% for i in invoices %}<div class="timeline-row"><a class="row-link" href="{{ i.get_absolute_url }}">{{ i.category }}</a><span class="num ms-auto">{{ i.total|money }}</span>{{ i.payment_status|status_badge:i.get_payment_status_display }}</div>{% empty %}<div class="empty">لا توجد فواتير</div>{% endfor %}</div></div></div></div>
+{% endblock %}

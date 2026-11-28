@@ -1,0 +1,17 @@
+{% extends "print/base_print.html" %}{% load erp %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block docno %}سند رقم: <b class="num">{{ object.number }}</b><br>التاريخ: <span class="num">{{ object.date|date:"Y-m-d" }}</span>{% endblock %}
+{% block body %}
+{% if object.status == 'cancelled' %}<div class="stamp">ملغي</div>{% endif %}
+<div class="doc-title">سند صرف</div>
+<div class="kv">
+  <div><b>صرفنا إلى</b><span>{{ object.payee_display }}</span></div>
+  <div><b>المبلغ</b><span class="num fw-bold fs-5">{{ object.amount|money }} {{ currency }}</span></div>
+  <div style="grid-column:1/-1"><b>مبلغ وقدره</b><span>{{ object.amount|words }}</span></div>
+  <div><b>طريقة الدفع</b><span>{{ object.get_method_display }}</span></div>
+  {% if object.bank_account %}<div><b>من حساب</b><span>{{ object.bank_account }}</span></div>{% endif %}
+  {% if object.reference_no %}<div><b>المرجع</b><span class="num">{{ object.reference_no }}</span></div>{% endif %}
+</div>
+{% if object.description %}<div><b>البيان:</b> {{ object.description }}</div>{% endif %}
+<div class="sig"><div>المحاسب</div><div>المدير المعتمد</div><div>توقيع المستلم</div></div>
+{% endblock %}

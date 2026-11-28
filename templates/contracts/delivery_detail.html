@@ -1,0 +1,22 @@
+{% extends "print/base_print.html" %}{% load erp %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block docno %}رقم السند: <b class="num">{{ object.number }}</b><br>التاريخ: <span class="num">{{ object.date|date:"Y-m-d" }}</span>{% endblock %}
+{% block body %}
+<div class="toolbar" style="inset-inline-start:auto;inset-inline-end:14px"><a class="btn btn-light" href="{% url 'contracts:delivery_update' object.pk %}"><i class="bi bi-pencil"></i> تعديل</a></div>
+<div class="doc-title">سند {{ object.get_kind_display }}</div>
+<div class="kv">
+  <div><b>العقد</b><span><a href="{{ object.contract.get_absolute_url }}">{{ object.contract.number }}</a></span></div>
+  <div><b>المستأجر</b><span>{{ object.contract.tenant }}</span></div>
+  <div><b>العقار</b><span>{{ object.contract.unit.property.name }}</span></div>
+  <div><b>الوحدة</b><span>{{ object.contract.unit.unit_number }}</span></div>
+  <div><b>عدد المفاتيح</b><span class="num">{{ object.keys_count }}</span></div>
+  <div><b>الريموتات / البطاقات</b><span class="num">{{ object.remotes_count }}</span></div>
+  <div><b>قراءة الكهرباء</b><span class="num">{{ object.electricity_reading|default:"—" }}</span></div>
+  <div><b>قراءة المياه</b><span class="num">{{ object.water_reading|default:"—" }}</span></div>
+  <div><b>قراءة الغاز</b><span class="num">{{ object.gas_reading|default:"—" }}</span></div>
+</div>
+<h6 class="fw-bold mt-3">حالة الوحدة والملاحظات</h6>
+<div class="terms" style="min-height:110px;border:1px solid #cfd6e0;border-radius:8px;padding:10px">{{ object.condition_notes|default:"—" }}</div>
+<p class="mt-3 small">أقرّ المستلم بأنه عاين العين المذكورة أعلاه واستلمها (أو سلّمها) بالحالة الموضحة، وبالقراءات والعهدة المبينة.</p>
+<div class="sig"><div>المسلِّم: {{ object.delivered_by }}</div><div>المستلِم: {{ object.received_by }}</div><div>اعتماد الشركة</div></div>
+{% endblock %}

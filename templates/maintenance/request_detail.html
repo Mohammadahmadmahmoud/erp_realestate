@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}{{ object.number }} — {{ object.title }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'maintenance:request_list' %}">طلبات الصيانة</a>{% endblock %}
+{% block actions %}<a class="btn btn-outline-secondary" href="{% url 'maintenance:request_update' object.pk %}"><i class="bi bi-pencil"></i> تعديل</a>
+<a class="btn btn-gold" href="{% url 'maintenance:invoice_create' %}?request={{ object.pk }}&property={{ object.property_id }}&unit={{ object.unit_id|default:'' }}&category={{ object.category_id }}&vendor={{ object.vendor_id|default:'' }}"><i class="bi bi-receipt-cutoff"></i> إضافة فاتورة</a>{% endblock %}
+{% block content %}
+<div class="card-erp mb-3"><div class="card-b"><div class="dl-grid">
+  <div><div class="k">الحالة</div><div class="v">{{ object.status|status_badge:object.get_status_display }}</div></div>
+  <div><div class="k">الأولوية</div><div class="v">{{ object.priority|status_badge:object.get_priority_display }}</div></div>
+  <div><div class="k">القسم</div><div class="v">{{ object.category }}</div></div>
+  <div><div class="k">العقار / الوحدة</div><div class="v"><a href="{{ object.property.get_absolute_url }}">{{ object.property.name }}</a>{% if object.unit %} / {{ object.unit.unit_number }}{% endif %}</div></div>
+  <div><div class="k">مقدّم الطلب</div><div class="v">{{ object.reported_by|default:"—" }}</div></div>
+  <div><div class="k">تاريخ الطلب</div><div class="v num">{{ object.reported_date|date:"Y-m-d" }}</div></div>
+  <div><div class="k">موعد التنفيذ</div><div class="v num">{{ object.scheduled_date|date:"Y-m-d"|default:"—" }}</div></div>
+  <div><div class="k">تاريخ الإنجاز</div><div class="v num">{{ object.completed_date|date:"Y-m-d"|default:"—" }}</div></div>
+  <div><div class="k">المقاول</div><div class="v">{{ object.vendor|default:"—" }}</div></div>
+  <div><div class="k">التكلفة التقديرية</div><div class="v num">{{ object.estimated_cost|money }}</div></div>
+</div>{% if object.description %}<hr><div class="k">الوصف</div><div>{{ object.description }}</div>{% endif %}</div></div>
+<div class="card-erp"><div class="card-h"><h3>الفواتير المرتبطة <span class="text-muted fs-6">({{ object.invoices_total|money }} {{ currency }})</span></h3></div><div class="table-wrap"><table class="table table-erp"><tbody>
+{% for i in invoices %}<tr><td><a class="row-link" href="{{ i.get_absolute_url }}">{{ i.number }}</a></td><td>{{ i.category }}</td><td><span class="num">{{ i.invoice_date|date:"Y-m-d" }}</span></td><td><span class="num">{{ i.total|money }}</span></td><td>{{ i.payment_status|status_badge:i.get_payment_status_display }}</td></tr>{% empty %}<tr><td><div class="empty">لا توجد فواتير</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

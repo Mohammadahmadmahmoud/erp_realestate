@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block heading %}التقارير المالية{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-6 col-xl-3"><a class="kpi-link" href="{% url 'accounting:report_overdue' %}"><div class="card-erp kpi"><div class="ico t-danger"><i class="bi bi-hourglass-bottom"></i></div><div><div class="fw-bold">أعمار المتأخرات</div><div class="lbl">المتأخرات حسب المستأجر والمدة</div></div></div></a></div>
+  <div class="col-md-6 col-xl-3"><a class="kpi-link" href="{% url 'accounting:report_collections' %}"><div class="card-erp kpi"><div class="ico t-success"><i class="bi bi-cash-coin"></i></div><div><div class="fw-bold">تقرير التحصيل</div><div class="lbl">المقبوضات وطرق الدفع والضريبة</div></div></div></a></div>
+  <div class="col-md-6 col-xl-3"><a class="kpi-link" href="{% url 'accounting:report_owner' %}"><div class="card-erp kpi"><div class="ico t-gold"><i class="bi bi-person-badge"></i></div><div><div class="fw-bold">كشف حساب مالك</div><div class="lbl">الإيجارات والأتعاب والمستحق</div></div></div></a></div>
+  <div class="col-md-6 col-xl-3"><a class="kpi-link" href="{% url 'accounting:report_vat' %}"><div class="card-erp kpi"><div class="ico t-purple"><i class="bi bi-percent"></i></div><div><div class="fw-bold">تقرير الضريبة</div><div class="lbl">ضريبة المخرجات والمدخلات</div></div></div></a></div>
+</div>
+{% endblock %}

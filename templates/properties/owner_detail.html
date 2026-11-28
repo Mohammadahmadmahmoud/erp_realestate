@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}{{ object.name }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'properties:owner_list' %}">الملاك</a>{% endblock %}
+{% block actions %}
+<a class="btn btn-outline-secondary" href="{% url 'accounting:report_owner' %}?owner={{ object.pk }}"><i class="bi bi-file-earmark-bar-graph"></i> كشف حساب المالك</a>
+<a class="btn btn-outline-secondary" href="{% url 'properties:owner_update' object.pk %}"><i class="bi bi-pencil"></i> تعديل</a>
+<a class="btn btn-gold" href="{% url 'properties:property_create' %}?owner={{ object.pk }}"><i class="bi bi-plus-lg"></i> عقار</a>{% endblock %}
+{% block content %}
+<div class="card-erp mb-3"><div class="card-b"><div class="dl-grid">
+  <div><div class="k">الهاتف</div><div class="v">{{ object.phone|default:"—" }}</div></div>
+  <div><div class="k">البريد</div><div class="v">{{ object.email|default:"—" }}</div></div>
+  <div><div class="k">رقم الهوية</div><div class="v">{{ object.id_number|default:"—" }}</div></div>
+  <div><div class="k">أتعاب الإدارة</div><div class="v">{{ object.management_fee_percent }}%</div></div>
+  <div><div class="k">البنك / IBAN</div><div class="v">{{ object.bank_name }} <span class="num">{{ object.iban }}</span></div></div>
+  <div><div class="k">الحالة</div><div class="v">{% if object.is_active %}<span class="st st-success">نشط</span>{% else %}<span class="st st-secondary">غير نشط</span>{% endif %}</div></div>
+</div></div></div>
+<div class="card-erp"><div class="card-h"><h3>عقارات المالك</h3></div><div class="table-wrap"><table class="table table-erp"><thead><tr><th>العقار</th><th>النوع</th><th>الضريبة</th><th>الوحدات</th><th>الإشغال</th></tr></thead><tbody>
+{% for p in object.properties.all %}<tr><td><a class="row-link" href="{{ p.get_absolute_url }}">{{ p.name }}</a><div class="sub">{{ p.code }}</div></td><td>{{ p.get_property_type_display }}</td><td>{{ p.vat_label }}</td><td>{{ p.units_count }}</td><td>{{ p.occupancy }}%</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty">لا توجد عقارات</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

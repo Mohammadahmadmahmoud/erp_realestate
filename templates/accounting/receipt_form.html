@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}سند قبض جديد{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'accounting:receipt_list' %}">سندات القبض</a>{% endblock %}
+{% block content %}
+<form method="post" novalidate id="rcForm">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <div class="card-erp form-section"><div class="card-h"><h3>بيانات السند</h3></div><div class="card-b"><div class="row g-3">
+    {% for field in form %}{% if field.name in "date purpose contract tenant amount" %}{% include "crud/_field.html" %}{% endif %}{% endfor %}
+  </div></div></div>
+
+  <div class="card-erp form-section" id="allocCard" style="display:none"><div class="card-h"><h3>توزيع المبلغ على الدفعات</h3>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="autoBtn"><i class="bi bi-magic"></i> توزيع تلقائي (الأقدم أولاً)</button></div>
+    <div class="table-wrap"><table class="table table-erp"><thead><tr><th>الدفعة</th><th>الاستحقاق</th><th>المتبقي</th><th style="width:200px">المبلغ المسدد</th></tr></thead><tbody id="allocBody"></tbody>
+    <tfoot><tr><td colspan="3">غير موزع (يُسجَّل دفعة مقدمة)</td><td><span class="num fw-bold" id="rest">0.00</span></td></tr></tfoot></table></div></div>
+
+  <div class="card-erp form-section"><div class="card-h"><h3>طريقة الدفع</h3></div><div class="card-b"><div class="row g-3">
+    {% for field in form %}{% if field.name in "method bank_account reference_no cheque_no cheque_date cheque_bank" %}<div data-pm="{{ field.name }}" class="col-md-6 col-lg-4">{% with w=field.widget_type %}<label class="form-label">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for e in field.errors %}<div class="invalid-msg">{{ e }}</div>{% endfor %}{% endwith %}</div>{% endif %}{% endfor %}
+    {% for field in form %}{% if field.name == "notes" %}{% include "crud/_field.html" %}{% endif %}{% endfor %}
+  </div></div></div>
+  <div class="sticky-actions"><button class="btn btn-gold px-4"><i class="bi bi-check2-circle"></i> إصدار السند</button><a class="btn btn-outline-secondary" href="{% url 'accounting:receipt_list' %}">إلغاء</a></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var $=function(n){return document.getElementById("id_"+n)}, rows=[], manual=false, pre={{ pre_installment|default:"null" }}, posted={{ alloc|default:"{}"|safe }};
+  var body=document.getElementById("allocBody"), card=document.getElementById("allocCard");
+  function amount(){return parseFloat($("amount").value)||0}
+  function render(){
+    body.innerHTML=rows.map(function(r){return '<tr><td>'+r.label+(r.overdue?' <span class="st st-danger">متأخرة</span>':'')+'</td><td><span class="num">'+r.due+'</span></td><td><span class="num">'+ERP.fmt(r.balance)+'</span></td><td><input class="form-control alloc" type="number" step="0.01" min="0" max="'+r.balance+'" name="alloc_'+r.id+'" data-bal="'+r.balance+'" data-id="'+r.id+'"></td></tr>'}).join("")||'<tr><td colspan="4"><div class="empty">لا توجد دفعات مستحقة</div></td></tr>';
+    body.querySelectorAll(".alloc").forEach(function(i){i.addEventListener("input",function(){manual=true;sum()})});
+  }
+  function sum(){var s=0;body.querySelectorAll(".alloc").forEach(function(i){s+=parseFloat(i.value)||0});var left=amount()-s;var el=document.getElementById("rest");el.textContent=ERP.fmt(left);el.className="num fw-bold "+(left<-0.005?"text-danger":"")}
+  function auto(){var left=amount();body.querySelectorAll(".alloc").forEach(function(i){var b=parseFloat(i.dataset.bal);var v=Math.min(left,b);i.value=v>0?v.toFixed(2):"";left-=Math.max(v,0)});manual=false;sum()}
+  function load(){
+    var c=$("contract").value; if(!c||$("purpose").value!=="rent"){card.style.display="none";return}
+    fetch("/api/contract/"+c+"/open/",{credentials:"same-origin"}).then(function(r){return r.json()}).then(function(d){
+      rows=d.installments.map(function(x){x.balance=parseFloat(x.balance);return x}); card.style.display="block"; render();
+      if(!$("tenant").value||true){var t=$("tenant"); if(t.tomselect){t.tomselect.setValue(String(d.tenant),true)}else{t.value=d.tenant}}
+      if(posted&&Object.keys(posted).length){Object.keys(posted).forEach(function(k){var i=body.querySelector('[data-id="'+k+'"]');if(i)i.value=posted[k]});manual=true;sum()}
+      else if(pre){var r=rows.find(function(x){return x.id===pre}); if(r&&!amount()) $("amount").value=r.balance; auto()}
+      else if(amount()) auto();
+    });
+  }
+  $("contract").addEventListener("change",load); $("purpose").addEventListener("change",load);
+  $("amount").addEventListener("input",function(){if(!manual)auto();else sum()});
+  document.getElementById("autoBtn").addEventListener("click",auto);
+  function pm(){var m=$("method").value, show={bank_transfer:["bank_account","reference_no"],cheque:["cheque_no","cheque_date","cheque_bank","bank_account"],card:["bank_account","reference_no"],cash:[]}[m]||[];
+    document.querySelectorAll("[data-pm]").forEach(function(d){var n=d.dataset.pm;d.style.display=(n==="method"||show.indexOf(n)>-1)?"block":"none"})}
+  $("method").addEventListener("change",pm); pm(); load();
+})();
+</script>
+{% endblock %}

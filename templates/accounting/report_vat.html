@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}تقرير ضريبة القيمة المضافة <span class="text-muted fs-6 num">{{ d_from|date:"Y-m-d" }} → {{ d_to|date:"Y-m-d" }}</span>{% endblock %}
+{% block crumbs %}<a href="{% url 'accounting:reports' %}">التقارير</a>{% endblock %}
+{% block content %}
+{% include "accounting/_report_form.html" %}
+<div class="callout info mb-3">ضريبة المخرجات تُحتسب من المبالغ المحصّلة فعلياً على الدفعات الخاضعة، وضريبة المدخلات من فواتير الصيانة والخدمات الخاضعة (حسب تاريخ الفاتورة). للمراجعة المحاسبية فقط.</div>
+<div class="card-erp"><div class="table-wrap"><table class="table table-erp"><thead><tr><th>الشهر</th><th>الإيراد الخاضع</th><th>ضريبة المخرجات</th><th>ضريبة المدخلات</th><th>الصافي المستحق</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="num">{{ r.month }}</td><td><span class="num">{{ r.output_base|money }}</span></td><td><span class="num">{{ r.output_vat|money }}</span></td><td><span class="num">{{ r.input_vat|money }}</span></td><td><span class="num fw-bold">{{ r.net|money }}</span></td></tr>{% empty %}<tr><td colspan="5"><div class="empty">لا توجد حركات خاضعة</div></td></tr>{% endfor %}</tbody>
+{% if rows %}<tfoot><tr><td>الإجمالي</td><td><span class="num">{{ tot.output_base|money }}</span></td><td><span class="num">{{ tot.output_vat|money }}</span></td><td><span class="num">{{ tot.input_vat|money }}</span></td><td><span class="num">{{ tot.net|money }}</span></td></tr></tfoot>{% endif %}</table></div></div>
+{% endblock %}

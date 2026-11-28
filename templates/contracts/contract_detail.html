@@ -1,0 +1,73 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}عقد {{ object.number }} {{ object.status|status_badge:object.get_status_display }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'contracts:contract_list' %}">العقود</a>{% endblock %}
+{% block actions %}
+<a class="btn btn-outline-secondary" href="{% url 'contracts:contract_print' object.pk %}" target="_blank"><i class="bi bi-printer"></i> طباعة العقد</a>
+<a class="btn btn-outline-secondary" href="{% url 'contracts:contract_update' object.pk %}"><i class="bi bi-pencil-square"></i> تحرير العقد</a>
+{% if object.status != 'draft' %}
+<a class="btn btn-outline-secondary" href="{% url 'contracts:delivery_create' %}?contract={{ object.pk }}"><i class="bi bi-key"></i> سند تسليم</a>
+<a class="btn btn-outline-secondary" href="{% url 'contracts:contract_renew' object.pk %}"><i class="bi bi-arrow-repeat"></i> تجديد</a>{% endif %}
+{% if has_open and object.status == 'active' %}
+<a class="btn btn-outline-secondary" href="{% url 'contracts:reschedule' object.pk %}"><i class="bi bi-calendar2-plus"></i> إعادة جدولة</a>
+<a class="btn btn-gold" href="{% url 'accounting:receipt_create' %}?contract={{ object.pk }}&tenant={{ object.tenant_id }}&purpose=rent"><i class="bi bi-receipt"></i> سند قبض</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% if object.status == 'draft' %}<div class="callout mb-3 d-flex justify-content-between align-items-center">هذا العقد مسودة ولا يؤثر على الإشغال.<button class="btn btn-sm btn-navy" data-post="{% url 'contracts:contract_action' object.pk 'activate' %}">تفعيل العقد</button></div>{% endif %}
+{% if object.is_expiring_soon %}<div class="callout mb-3">ينتهي العقد بعد <b>{{ object.days_left }}</b> يوماً — <a href="{% url 'contracts:contract_renew' object.pk %}">جهّز عقد التجديد</a></div>{% endif %}
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">إجمالي الإيجار</div><div class="v num">{{ object.total_rent|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">الضريبة</div><div class="v num">{{ object.vat_total|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">الإجمالي</div><div class="v num">{{ object.grand_total|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">المدفوع</div><div class="v num text-success">{{ object.paid_total|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">المتبقي</div><div class="v num">{{ object.outstanding|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">المتأخر</div><div class="v num text-danger">{{ object.overdue_amount|money }}</div></div></div>
+</div>
+
+<div class="card-erp mb-3"><div class="card-b"><div class="dl-grid">
+  <div><div class="k">المستأجر</div><div class="v"><a href="{{ object.tenant.get_absolute_url }}">{{ object.tenant }}</a></div></div>
+  <div><div class="k">الوحدة</div><div class="v"><a href="{{ object.unit.get_absolute_url }}">{{ object.unit }}</a></div></div>
+  <div><div class="k">المالك</div><div class="v">{{ object.unit.property.owner }}</div></div>
+  <div><div class="k">الفترة</div><div class="v num">{{ object.start_date|date:"Y-m-d" }} → {{ object.end_date|date:"Y-m-d" }}</div></div>
+  <div><div class="k">المدة / دورة السداد</div><div class="v">{{ object.duration_months }} شهر · {{ object.get_payment_interval_display }}</div></div>
+  <div><div class="k">الإيجار السنوي</div><div class="v num">{{ object.annual_rent|money }} {{ currency }}</div></div>
+  <div><div class="k">الضريبة</div><div class="v">{{ object.tax_label }}</div></div>
+  <div><div class="k">مبلغ التأمين</div><div class="v num">{{ object.security_deposit|money }}</div></div>
+  <div><div class="k">السمسار</div><div class="v">{% if object.broker %}<a href="{{ object.broker.get_absolute_url }}">{{ object.broker }}</a>{% else %}—{% endif %}</div></div>
+  {% if commission %}<div><div class="k">العمولة</div><div class="v"><span class="num">{{ commission.amount|money }}</span> {{ commission.status|status_badge:commission.get_status_display }} {{ commission.actions_html }}</div></div>{% endif %}
+  {% if object.renewed_from %}<div><div class="k">تجديد للعقد</div><div class="v"><a href="{{ object.renewed_from.get_absolute_url }}">{{ object.renewed_from.number }}</a></div></div>{% endif %}
+  {% if object.terminated_at %}<div><div class="k">فُسخ بتاريخ</div><div class="v num">{{ object.terminated_at|date:"Y-m-d" }}</div><div class="sub">{{ object.termination_reason }}</div></div>{% endif %}
+</div></div></div>
+
+<div class="card-erp mb-3">
+  <div class="card-h"><h3>جدول الدفعات</h3>
+    <div class="d-flex gap-2">{% if object.status != 'terminated' %}<button class="btn btn-sm btn-outline-secondary" data-post="{% url 'contracts:contract_action' object.pk 'regenerate' %}" data-confirm="إعادة توليد الجدول من شروط العقد الحالية؟ (غير متاح بعد تسجيل دفعات)"><i class="bi bi-arrow-clockwise"></i> إعادة توليد</button>{% endif %}</div></div>
+  <div class="table-wrap"><table class="table table-erp"><thead><tr><th>#</th><th>البيان</th><th>الاستحقاق</th><th>الإيجار</th><th>الضريبة</th><th>مرحّل</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th></th></tr></thead><tbody>
+  {% for i in installments %}<tr>
+    <td>{{ i.seq }}</td><td>{{ i.label|default:"—" }}{% if i.rescheduled_to %}<div class="sub">رُحّلت إلى {{ i.rescheduled_to.due_date|date:"Y-m-d" }}</div>{% endif %}</td>
+    <td><span class="num">{{ i.due_date|date:"Y-m-d" }}</span></td>
+    <td><span class="num">{{ i.base_amount|money }}</span></td><td><span class="num">{{ i.vat_amount|money }}</span></td>
+    <td><span class="num">{{ i.carried_base|add:i.carried_vat|money }}</span></td>
+    <td><span class="num fw-bold">{{ i.total|money }}</span></td><td><span class="num">{{ i.paid_amount|money }}</span></td><td><span class="num fw-bold">{{ i.balance|money }}</span></td>
+    <td>{{ i.display_status|status_badge:i.display_status_label }}</td><td class="text-end">{{ i.actions_html }}</td></tr>
+  {% empty %}<tr><td colspan="11"><div class="empty">لا يوجد جدول دفعات</div></td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+
+{% if reschedules %}<div class="card-erp mb-3"><div class="card-h"><h3>سجل إعادة الجدولة</h3></div><div class="table-wrap"><table class="table table-erp"><thead><tr><th>التاريخ</th><th>من دفعة</th><th>إلى دفعة</th><th>المبلغ</th><th>السبب</th></tr></thead><tbody>
+{% for r in reschedules %}<tr><td><span class="num">{{ r.created_at|date:"Y-m-d H:i" }}</span></td><td>{{ r.from_installment.seq }} ({{ r.from_installment.due_date|date:"Y-m-d" }})</td><td>{{ r.to_installment.seq }} ({{ r.to_installment.due_date|date:"Y-m-d" }})</td><td><span class="num">{{ r.amount|money }}</span></td><td>{{ r.reason|default:"—" }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="card-erp h-100"><div class="card-h"><h3>سندات القبض</h3></div><div class="card-b">{% for r in receipts %}<div class="timeline-row"><a class="row-link" href="{{ r.get_absolute_url }}">{{ r.number }}</a><span class="text-muted">{{ r.get_method_display }}</span><span class="num ms-auto">{{ r.amount|money }}</span>{{ r.status|status_badge:r.get_status_display }}</div>{% empty %}<div class="empty">لا توجد سندات</div>{% endfor %}</div></div></div>
+  <div class="col-lg-5"><div class="card-erp h-100"><div class="card-h"><h3>سندات التسليم</h3></div><div class="card-b">{% for d in deliveries %}<div class="timeline-row"><a class="row-link" href="{{ d.get_absolute_url }}">{{ d.number }}</a><span class="text-muted">{{ d.get_kind_display }}</span><span class="num ms-auto">{{ d.date|date:"Y-m-d" }}</span></div>{% empty %}<div class="empty">لا توجد سندات تسليم</div>{% endfor %}</div></div></div>
+</div>
+
+{% if object.status == 'active' %}
+<div class="card-erp border-danger-subtle"><div class="card-b d-flex justify-content-between align-items-center flex-wrap gap-2"><div><b>فسخ العقد</b><div class="sub">يُنهي العقد ويُحرّر الوحدة. لا يحذف الدفعات أو السندات.</div></div>
+<button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#termModal"><i class="bi bi-x-octagon"></i> فسخ العقد</button></div></div>
+<div class="modal fade" id="termModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" action="{% url 'contracts:contract_action' object.pk 'terminate' %}">{% csrf_token %}
+<div class="modal-header"><h5 class="modal-title">فسخ العقد {{ object.number }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><div class="mb-3"><label class="form-label">تاريخ الفسخ</label>{{ terminate_form.date }}</div><div><label class="form-label">السبب</label>{{ terminate_form.reason }}</div></div>
+<div class="modal-footer"><button class="btn btn-danger">تأكيد الفسخ</button></div></form></div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,495 @@
+{% load static humanize %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ company.name }} · بوابتك العقارية المتكاملة</title>
+  <link rel="stylesheet" href="{% static 'vendor/css/bootstrap.rtl.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/css/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/erp.css' %}">
+  <style>
+    /* تنسيقات مخصصة لصفحة الهبوط متناسقة مع هوية النظام */
+    body { background-color: #f8fafc; overflow-x: hidden; }
+    .landing-nav {
+      background: rgba(15, 39, 66, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(201, 162, 75, 0.25);
+      padding: 14px 0;
+    }
+    .company-logo-box {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), #e8cd8a);
+      display: grid; place-items: center; color: var(--navy);
+      font-size: 1.5rem; overflow: hidden; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(201, 162, 75, 0.3);
+    }
+    .company-logo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* قسم الواجهة الرئيسية Hero */
+    .landing-hero {
+      background: linear-gradient(135deg, var(--navy-3) 0%, var(--navy) 55%, #1d4673 100%);
+      color: #fff;
+      padding: 90px 0 110px;
+      position: relative;
+      overflow: hidden;
+    }
+    .landing-hero::before {
+      content: ""; position: absolute; top: -120px; inset-inline-start: -120px;
+      width: 420px; height: 420px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(201, 162, 75, 0.22), transparent 70%);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(201, 162, 75, 0.16); color: #f3d68f;
+      border: 1px solid rgba(201, 162, 75, 0.35);
+      padding: 6px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 600;
+    }
+    .hero-title { font-size: clamp(2rem, 4vw, 3.1rem); font-weight: 700; line-height: 1.3; }
+    .hero-title span { color: var(--gold); }
+
+    /* شريط البحث العائم */
+    .search-dock {
+      background: #fff; border-radius: 20px; padding: 24px;
+      box-shadow: 0 20px 45px rgba(10, 27, 48, 0.12);
+      margin-top: -55px; position: relative; z-index: 10;
+      border: 1px solid var(--border);
+    }
+
+    /* بطاقات الوحدات العقارية */
+    .unit-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      overflow: hidden; transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      height: 100%; display: flex; flex-direction: column;
+    }
+    .unit-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 35px rgba(15, 39, 66, 0.1);
+      border-color: var(--gold);
+    }
+    .unit-banner {
+      height: 145px;
+      background: linear-gradient(120deg, var(--navy) 0%, var(--navy-2) 100%);
+      position: relative; padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .unit-banner i.bg-icon {
+      position: absolute; inset-inline-end: 16px; bottom: -10px;
+      font-size: 4.5rem; color: rgba(255, 255, 255, 0.07);
+    }
+    .unit-price-tag {
+      background: var(--gold-soft); color: #7a5c14;
+      padding: 6px 14px; border-radius: 10px; font-weight: 700; font-size: 1.05rem;
+    }
+    .spec-pill {
+      background: #f3f5f9; color: var(--navy); border-radius: 8px;
+      padding: 5px 10px; font-size: 0.82rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    /* قسم المميزات */
+    .feature-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      padding: 28px 24px; height: 100%; transition: border-color 0.2s;
+    }
+    .feature-box:hover { border-color: var(--gold); }
+    .feature-icon {
+      width: 54px; height: 54px; border-radius: 14px;
+      background: var(--gold-soft); color: #8a6a1c;
+      display: grid; place-items: center; font-size: 1.5rem; margin-bottom: 18px;
+    }
+
+    /* الفوتر */
+    .landing-footer {
+      background: var(--navy-3); color: #b9c8da; padding: 60px 0 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. شريط التنقل العلوي (يتولد باسم وشعار الشركة تلقائياً) -->
+  <nav class="navbar navbar-expand-lg navbar-dark landing-nav sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-3 m-0" href="{% url 'core:landing' %}">
+        <div class="company-logo-box">
+          {% if company.logo %}
+            <img src="{{ company.logo.url }}" alt="{{ company.name }}">
+          {% else %}
+            <i class="bi bi-buildings-fill"></i>
+          {% endif %}
+        </div>
+        <div>
+          <div class="fw-bold text-white fs-5 lh-1">{{ company.name }}</div>
+          <small class="text-warning opacity-75" style="font-size: 0.75rem;">لإدارة وتطوير العقارات</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#landingNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="landingNav">
+        <ul class="navbar-nav mx-auto gap-lg-3 my-3 my-lg-0">
+          <li class="nav-item"><a class="nav-link text-white" href="#units">الوحدات المتاحة</a></li>
+          <li class="nav-item"><a class="nav-link text-white" href="#services">خدماتنا العقارية</a></li>
+          <li class="nav-item"><a class="nav-link text-white" href="#contact">تواصل معنا</a></li>
+        </ul>
+        <div class="d-flex gap-2 align-items-center">
+          {% if whatsapp_phone %}
+            <a href="https://wa.me/{{ whatsapp_phone }}" target="_blank" class="btn btn-outline-light btn-sm px-3">
+              <i class="bi bi-whatsapp text-success me-1"></i> واتساب
+            </a>
+          {% endif %}
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'core:dashboard' %}" class="btn btn-gold btn-sm px-3">
+              <i class="bi bi-speedometer2 me-1"></i> لوحة التحكم
+            </a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-gold btn-sm px-3">
+              <i class="bi bi-box-arrow-in-left me-1"></i> دخول الموظفين
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 2. الواجهة الرئيسية Hero Section -->
+  <header class="landing-hero">
+    <div class="container position-relative">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <div class="hero-badge mb-3">
+            <i class="bi bi-stars"></i>
+            <span>مرحباً بكم في البوابة الرسمية لـ {{ company.name }}</span>
+          </div>
+          <h1 class="hero-title mb-4">
+            نرتقي بتجربة السكن والاستثمار العقاري مع <span>{{ company.name }}</span>
+          </h1>
+          <p class="lead text-light opacity-75 mb-4" style="max-width: 580px;">
+            اكتشف نخبة من الوحدات السكنية والتجارية المدارة باحترافية عالية، عقود إلكترونية موثقة، وخدمة صيانة على مدار الساعة لراحة بالك.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="#units" class="btn btn-gold btn-lg px-4">
+              <i class="bi bi-search me-2"></i> استعرض الوحدات المتاحة
+            </a>
+            <a href="#contact" class="btn btn-outline-light btn-lg px-4">
+              <i class="bi bi-telephone me-2"></i> احجز استشارة مجانية
+            </a>
+          </div>
+        </div>
+
+        <!-- بطاقة الإحصائيات الحية من النظام -->
+        <div class="col-lg-5">
+          <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(8px);">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+              <div class="company-logo-box" style="width: 56px; height: 56px;">
+                {% if company.logo %}
+                  <img src="{{ company.logo.url }}" alt="{{ company.name }}">
+                {% else %}
+                  <i class="bi bi-building-check"></i>
+                {% endif %}
+              </div>
+              <div>
+                <h5 class="mb-1 text-white fw-bold">{{ company.name }}</h5>
+                {% if company.address %}
+                  <small class="text-warning d-block"><i class="bi bi-geo-alt me-1"></i>{{ company.address }}</small>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="row g-3 text-center">
+              <div class="col-4">
+                <div class="p-3 rounded-3" style="background: rgba(10,27,48,0.55);">
+                  <div class="fs-3 fw-bold text-warning num">{{ stats.properties }}</div>
+                  <div class="small text-light opacity-75">مبنى وعقار</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-3 rounded-3" style="background: rgba(10,27,48,0.55);">
+                  <div class="fs-3 fw-bold text-white num">{{ stats.total_units }}</div>
+                  <div class="small text-light opacity-75">إجمالي الوحدات</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-3 rounded-3" style="background: rgba(10,27,48,0.55);">
+                  <div class="fs-3 fw-bold text-success num">{{ stats.vacant_units }}</div>
+                  <div class="small text-light opacity-75">وحدة جاهزة</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. شريط البحث والفلترة الفوري للوحدات -->
+  <div class="container">
+    <form method="get" action="#units" class="search-dock">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label"><i class="bi bi-house-door me-1 text-warning"></i> نوع الوحدة</label>
+          <select name="type" class="form-select">
+            <option value="">جميع أنواع الوحدات</option>
+            {% for val, label in unit_types %}
+              <option value="{{ val }}" {% if selected_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label"><i class="bi bi-geo-alt me-1 text-warning"></i> المدينة / الإمارة</label>
+          <select name="city" class="form-select">
+            <option value="">جميع المدن</option>
+            {% for c in cities %}
+              <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button type="submit" class="btn btn-navy flex-grow-1 py-2">
+            <i class="bi bi-search me-1"></i> بحث عن وحدة
+          </button>
+          {% if selected_type or selected_city %}
+            <a href="{% url 'core:landing' %}#units" class="btn btn-outline-secondary py-2" title="إعادة ضبط">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- 4. قسم الوحدات العقارية المتاحة للإيجار (تُجلب تلقائياً من النظام) -->
+  <section id="units" class="py-5 mt-3">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+        <div>
+          <span class="text-warning fw-bold small">فرص متاحة الآن</span>
+          <h2 class="fw-bold text-navy m-0">أحدث الوحدات الشاغرة لدى {{ company.name }}</h2>
+        </div>
+        <span class="badge bg-white text-dark border px-3 py-2 rounded-pill">
+          عدد الوحدات المعروضة: <strong class="num text-navy">{{ units|length }}</strong>
+        </span>
+      </div>
+
+      {% if units %}
+        <div class="row g-4">
+          {% for unit in units %}
+            <div class="col-md-6 col-lg-4">
+              <div class="unit-card">
+                <div class="unit-banner">
+                  <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <span class="badge bg-warning text-dark fw-bold">{{ unit.get_unit_type_display }}</span>
+                    <span class="badge bg-success bg-opacity-75 text-white">متاحة للإيجار</span>
+                  </div>
+                  <div class="position-relative z-1">
+                    <h5 class="text-white fw-bold mb-0">{{ unit.property.name }}</h5>
+                    <small class="text-light opacity-75">
+                      <i class="bi bi-geo-alt me-1"></i>{{ unit.property.city|default:"موقع مميز" }}{% if unit.property.district %} - {{ unit.property.district }}{% endif %}
+                    </small>
+                  </div>
+                  <i class="bi bi-building bg-icon"></i>
+                </div>
+
+                <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <span class="text-muted small fw-bold">وحدة رقم: <span class="text-navy num">{{ unit.unit_number }}</span></span>
+                      {% if unit.base_annual_rent > 0 %}
+                        <span class="unit-price-tag num">{{ unit.base_annual_rent|floatformat:0|intcomma }} <small>{{ company.currency }}</small></span>
+                      {% else %}
+                        <span class="unit-price-tag">تواصل للسعر</span>
+                      {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                      {% if unit.area_sqm %}
+                        <span class="spec-pill"><i class="bi bi-aspect-ratio text-warning"></i> <span class="num">{{ unit.area_sqm|floatformat:0 }}</span> م²</span>
+                      {% endif %}
+                      {% if unit.bedrooms %}
+                        <span class="spec-pill"><i class="bi bi-door-closed text-warning"></i> <span class="num">{{ unit.bedrooms }}</span> غرف</span>
+                      {% endif %}
+                      {% if unit.bathrooms %}
+                        <span class="spec-pill"><i class="bi bi-droplet text-warning"></i> <span class="num">{{ unit.bathrooms }}</span> حمام</span>
+                      {% endif %}
+                      {% if unit.floor %}
+                        <span class="spec-pill"><i class="bi bi-layers text-warning"></i> طابق {{ unit.floor }}</span>
+                      {% endif %}
+                    </div>
+
+                    {% if unit.notes %}
+                      <p class="text-muted small mb-3">{{ unit.notes|truncatechars:85 }}</p>
+                    {% endif %}
+                  </div>
+
+                  <div class="pt-3 border-top d-flex gap-2">
+                    {% if whatsapp_phone %}
+                      <a href="https://wa.me/{{ whatsapp_phone }}?text=مرحباً%20{{ company.name|urlencode }}،%20أرغب%20بالاستفسار%20عن%20الوحدة%20رقم%20{{ unit.unit_number|urlencode }}%20في%20{{ unit.property.name|urlencode }}"
+                         target="_blank" class="btn btn-navy flex-grow-1">
+                        <i class="bi bi-whatsapp text-warning me-1"></i> طلب معاينة
+                      </a>
+                    {% else %}
+                      <a href="#contact" class="btn btn-navy flex-grow-1">
+                        <i class="bi bi-calendar-check me-1"></i> احجز موعد معاينة
+                      </a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card-erp p-5 text-center">
+          <i class="bi bi-building-slash fs-1 text-muted d-block mb-2"></i>
+          <h5 class="fw-bold text-navy">لا توجد وحدات شاغرة مطابقة لبحثك حالياً</h5>
+          <p class="text-muted mb-3">يمكنك التواصل مع فريق {{ company.name }} مباشرة لتسجيل طلبك وإشعارك فور توفر وحدة مناسبة.</p>
+          <a href="#contact" class="btn btn-gold px-4">تواصل معنا الآن</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- 5. قسم خدمات ومميزات الشركة -->
+  <section id="services" class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="text-warning fw-bold small">لماذا تختارنا؟</span>
+        <h2 class="fw-bold text-navy">خدمات عقارية متكاملة بمعايير احترافية</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="feature-box">
+            <div class="feature-icon"><i class="bi bi-file-earmark-check"></i></div>
+            <h5 class="fw-bold text-navy">إدارة عقود سلسة وشفافة</h5>
+            <p class="text-muted mb-0">توثيق العقود وجدولة الدفعات بمرونة تامة مع إصدار سندات قبض وإشعارات إلكترونية فورية للمستأجرين والملاك.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-box">
+            <div class="feature-icon"><i class="bi bi-tools"></i></div>
+            <h5 class="fw-bold text-navy">صيانة دورية واستجابة سريعة</h5>
+            <p class="text-muted mb-0">فريق صيانة متخصص ومتابعة مستمرة لجميع المرافق لضمان أعلى مستويات الجودة والراحة في جميع عقاراتنا.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-box">
+            <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+            <h5 class="fw-bold text-navy">إدارة أملاك تعظم العوائد</h5>
+            <p class="text-muted mb-0">نقدم للملاك تقارير مالية دقيقة، تحصيلاً منتظماً للإيجارات، وتسويقاً احترافياً يضمن أعلى نسب إشغال.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. قسم التواصل السريع -->
+  <section id="contact" class="py-5">
+    <div class="container">
+      <div class="card-erp overflow-hidden">
+        <div class="row g-0">
+          <div class="col-lg-5 p-4 p-lg-5 text-white d-flex flex-column justify-content-between" style="background: var(--navy);">
+            <div>
+              <h3 class="fw-bold mb-3">تواصل مع {{ company.name }}</h3>
+              <p class="text-light opacity-75 mb-4">فريقنا جاهز للإجابة عن كافة استفساراتكم بخصوص التأجير أو إدارة أملاككم العقارية.</p>
+              <div class="d-grid gap-3">
+                {% if company.phone %}
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="btn-icon rounded-circle bg-warning text-dark"><i class="bi bi-telephone-fill"></i></span>
+                    <div><small class="d-block text-light opacity-75">الهاتف</small><strong class="num">{{ company.phone }}</strong></div>
+                  </div>
+                {% endif %}
+                {% if company.email %}
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="btn-icon rounded-circle bg-warning text-dark"><i class="bi bi-envelope-fill"></i></span>
+                    <div><small class="d-block text-light opacity-75">البريد الإلكتروني</small><strong>{{ company.email }}</strong></div>
+                  </div>
+                {% endif %}
+                {% if company.address %}
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="btn-icon rounded-circle bg-warning text-dark"><i class="bi bi-geo-alt-fill"></i></span>
+                    <div><small class="d-block text-light opacity-75">المقر الرئيسي</small><strong>{{ company.address }}</strong></div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+            {% if company.trn %}
+              <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 small text-light opacity-75">
+                الرقم الضريبي (TRN): <span class="num">{{ company.trn }}</span>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="col-lg-7 p-4 p-lg-5 bg-white">
+            <h4 class="fw-bold text-navy mb-3">أرسل استفسارك أو طلب معاينة</h4>
+            <form id="quickInquiryForm" onsubmit="sendWhatsAppInquiry(event)">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">الاسم الكامل</label>
+                  <input type="text" id="inqName" class="form-control" required placeholder="أدخل اسمك">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">رقم الهاتف</label>
+                  <input type="tel" id="inqPhone" class="form-control" required placeholder="05XXXXXXXX">
+                </div>
+                <div class="col-12">
+                  <label class="form-label">نوع الطلب</label>
+                  <select id="inqType" class="form-select">
+                    <option value="استئجار وحدة سكنية / تجارية">استئجار وحدة سكنية / تجارية</option>
+                    <option value="إدارة عقار للملاك">طلب إدارة عقار / مبنى</option>
+                    <option value="استفسار عام">استفسار عام</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">تفاصيل إضافية</label>
+                  <textarea id="inqMsg" rows="3" class="form-control" placeholder="اكتب المواصفات المطلوبة أو رقم الوحدة..."></textarea>
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn btn-gold px-4 py-2">
+                    <i class="bi bi-send me-1"></i> إرسال الطلب مباشرة
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. التذييل Footer -->
+  <footer class="landing-footer">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-4 border-bottom border-secondary border-opacity-25">
+        <div class="d-flex align-items-center gap-3">
+          <div class="company-logo-box" style="width: 40px; height: 40px;">
+            {% if company.logo %}<img src="{{ company.logo.url }}" alt="{{ company.name }}">{% else %}<i class="bi bi-buildings"></i>{% endif %}
+          </div>
+          <strong class="text-white fs-5">{{ company.name }}</strong>
+        </div>
+        <div class="small">
+          جميع الحقوق محفوظة &copy; <span class="num">{% now "Y" %}</span> {{ company.name }}
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'vendor/js/bootstrap.bundle.min.js' %}"></script>
+  <script>
+    function sendWhatsAppInquiry(e) {
+      e.preventDefault();
+      const name = document.getElementById('inqName').value.trim();
+      const phone = document.getElementById('inqPhone').value.trim();
+      const type = document.getElementById('inqType').value;
+      const msg = document.getElementById('inqMsg').value.trim();
+      const waNumber = "{{ whatsapp_phone }}";
+
+      const text = `مرحباً {{ company.name }}،%0Aالاسم: ${encodeURIComponent(name)}%0Aالهاتف: ${encodeURIComponent(phone)}%0Aنوع الطلب: ${encodeURIComponent(type)}%0Aالتفاصيل: ${encodeURIComponent(msg)}`;
+      if (waNumber) {
+        window.open(`https://wa.me/${waNumber}?text=${text}`, '_blank');
+      } else {
+        alert('تم استلام طلبك بنجاح! سيتواصل معك فريق {{ company.name }} قريباً.');
+      }
+    }
+  </script>
+</body>
+</html>

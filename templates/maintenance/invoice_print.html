@@ -1,0 +1,13 @@
+{% extends "print/base_print.html" %}{% load erp %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block docno %}فاتورة داخلية: <b class="num">{{ object.number }}</b><br>التاريخ: <span class="num">{{ object.invoice_date|date:"Y-m-d" }}</span>{% endblock %}
+{% block body %}
+<div class="doc-title">فاتورة {{ object.category }}</div>
+<div class="kv">
+  <div><b>العقار</b><span>{{ object.property.name }}</span></div><div><b>الوحدة</b><span>{{ object.unit.unit_number|default:"—" }}</span></div>
+  <div><b>المورد</b><span>{{ object.vendor|default:"—" }}</span></div><div><b>رقم فاتورة المورد</b><span class="num">{{ object.supplier_invoice_no|default:"—" }}</span></div>
+  <div><b>على حساب</b><span>{{ object.get_charged_to_display }}</span></div><div><b>حالة السداد</b><span>{{ object.get_payment_status_display }}</span></div>
+</div>
+<table class="table-print mb-3"><thead><tr><th>البيان</th><th>المبلغ</th><th>الضريبة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>{{ object.description|default:object.category }}</td><td class="num">{{ object.amount|money }}</td><td class="num">{{ object.vat_amount|money }}</td><td class="num fw-bold">{{ object.total|money }}</td></tr></tbody></table>
+<div class="sig"><div>أعدّها</div><div>اعتمدها</div><div>المحاسب</div></div>
+{% endblock %}

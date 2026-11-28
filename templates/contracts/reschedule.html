@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load erp l10n %}
+{% block heading %}إعادة جدولة المتأخرات — {{ contract.number }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{{ contract.get_absolute_url }}">{{ contract.number }}</a>{% endblock %}
+{% block content %}
+<div class="callout info mb-3"><b>{{ contract.tenant }}</b> — {{ contract.unit }}. اختر الدفعات المراد ترحيل رصيدها غير المسدد، ثم حدّد هل تُضاف إلى الدفعة القادمة أم تُنشأ دفعة جديدة. تبقى الدفعة الأصلية في السجل وتُعلَّم «أُعيدت جدولتها»، وتُحتسب الضريبة تناسبياً.</div>
+<form method="post">{% csrf_token %}
+  {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+  <div class="card-erp mb-3"><div class="card-h"><h3>1) الدفعات</h3></div><div class="table-wrap"><table class="table table-erp"><thead><tr><th style="width:50px"><input type="checkbox" class="form-check-input" id="all"></th><th>#</th><th>الاستحقاق</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody>
+  {% for i in rows %}<tr><td><input type="checkbox" class="form-check-input row-chk" name="installments" value="{{ i.pk }}" data-bal="{{ i.balance|unlocalize }}" {% if i.pk|stringformat:"s" in selected %}checked{% endif %}></td><td>{{ i.seq }}</td><td><span class="num">{{ i.due_date|date:"Y-m-d" }}</span></td><td><span class="num">{{ i.total|money }}</span></td><td><span class="num">{{ i.paid_amount|money }}</span></td><td><span class="num fw-bold">{{ i.balance|money }}</span></td><td>{{ i.display_status|status_badge:i.display_status_label }}</td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty">لا توجد دفعات غير مسددة</div></td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td colspan="5">المبلغ المحدد للترحيل</td><td colspan="2"><span class="num" id="sel-total">0.00</span> {{ currency }}</td></tr></tfoot></table></div></div>
+  <div class="card-erp mb-3"><div class="card-h"><h3>2) الوجهة</h3></div><div class="card-b"><div class="row g-3">
+    <div class="col-12"><div class="form-check mb-2"><input class="form-check-input" type="radio" name="mode" id="m1" value="merge" {% if mode != 'new' %}checked{% endif %}><label class="form-check-label fw-semibold" for="m1">إضافتها إلى الدفعة القادمة في الجدول</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="mode" id="m2" value="new" {% if mode == 'new' %}checked{% endif %}><label class="form-check-label fw-semibold" for="m2">إنشاء دفعة جديدة (مثلاً الشهر المقبل)</label></div></div>
+    <div class="col-md-4" id="dateBox"><label class="form-label">تاريخ استحقاق الدفعة الجديدة</label><input class="form-control" type="date" name="new_date" value="{{ new_date|date:'Y-m-d' }}"></div>
+    <div class="col-md-8"><label class="form-label">السبب / ملاحظة</label><input class="form-control" name="reason" maxlength="300" placeholder="مثال: اتفاق مع المستأجر على التأجيل"></div>
+  </div></div></div>
+  <div class="sticky-actions"><button class="btn btn-gold px-4" {% if not rows %}disabled{% endif %}><i class="bi bi-calendar2-check"></i> تنفيذ إعادة الجدولة</button><a class="btn btn-outline-secondary" href="{{ contract.get_absolute_url }}">إلغاء</a></div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+(function(){
+  var chks=[].slice.call(document.querySelectorAll(".row-chk")), tot=document.getElementById("sel-total");
+  function upd(){ var s=0; chks.forEach(function(c){ if(c.checked) s+=parseFloat(c.dataset.bal); }); tot.textContent=ERP.fmt(s); }
+  chks.forEach(function(c){c.addEventListener("change",upd);}); upd();
+  var all=document.getElementById("all"); if(all) all.addEventListener("change",function(){chks.forEach(function(c){c.checked=all.checked}); upd();});
+  function mode(){ document.getElementById("dateBox").style.display=document.getElementById("m2").checked?"block":"none"; }
+  document.querySelectorAll("input[name=mode]").forEach(function(r){r.addEventListener("change",mode)}); mode();
+})();
+</script>{% endblock %}

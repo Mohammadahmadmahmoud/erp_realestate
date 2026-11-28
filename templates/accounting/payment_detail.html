@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}سند صرف {{ object.number }} {{ object.status|status_badge:object.get_status_display }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'accounting:payment_list' %}">سندات الصرف</a>{% endblock %}
+{% block actions %}<a class="btn btn-outline-secondary" target="_blank" href="{% url 'accounting:payment_print' object.pk %}"><i class="bi bi-printer"></i> طباعة</a>
+{% if object.status == 'valid' %}<button class="btn btn-outline-danger" data-post="{% url 'accounting:payment_cancel' object.pk %}" data-confirm="إلغاء السند؟ ستُعاد العمولة/الفاتورة المرتبطة إلى غير مدفوعة.">إلغاء السند</button>{% endif %}{% endblock %}
+{% block content %}
+<div class="card-erp"><div class="card-b"><div class="dl-grid">
+  <div><div class="k">التاريخ</div><div class="v num">{{ object.date|date:"Y-m-d" }}</div></div>
+  <div><div class="k">النوع</div><div class="v">{{ object.get_payee_type_display }}</div></div>
+  <div><div class="k">المستفيد</div><div class="v">{{ object.payee_display }}</div></div>
+  <div><div class="k">الطريقة</div><div class="v">{{ object.get_method_display }}</div></div>
+  {% if object.bank_account %}<div><div class="k">الحساب البنكي</div><div class="v"><a href="{{ object.bank_account.get_absolute_url }}">{{ object.bank_account }}</a></div></div>{% endif %}
+  {% if object.reference_no %}<div><div class="k">المرجع</div><div class="v num">{{ object.reference_no }}</div></div>{% endif %}
+  <div><div class="k">المبلغ</div><div class="v fs-5 num">{{ object.amount|money }} {{ currency }}</div><div class="sub">{{ object.amount|words }}</div></div>
+</div>{% if object.description %}<hr><div class="k">البيان</div><div>{{ object.description }}</div>{% endif %}</div></div>
+{% endblock %}

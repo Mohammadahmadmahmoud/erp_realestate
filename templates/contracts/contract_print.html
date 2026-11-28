@@ -1,0 +1,35 @@
+{% extends "print/base_print.html" %}{% load erp %}
+{% block title %}عقد إيجار {{ object.number }}{% endblock %}
+{% block docno %}رقم العقد: <b class="num">{{ object.number }}</b>{% endblock %}
+{% block body %}
+<div class="doc-title">عقد إيجار {% if object.unit.property.property_type == 'commercial' %}تجاري{% else %}سكني{% endif %}</div>
+<p class="mb-3">أُبرم هذا العقد بتاريخ <b class="num">{{ object.start_date|date:"Y-m-d" }}</b> بين كل من:</p>
+<div class="kv">
+  <div><b>الطرف الأول (المؤجر)</b><span>{{ company.name }} — بالنيابة عن المالك: {{ object.unit.property.owner }}</span></div>
+  <div><b>الطرف الثاني (المستأجر)</b><span>{{ object.tenant }}</span></div>
+  <div><b>هوية المستأجر</b><span class="num">{{ object.tenant.id_number|default:"—" }}</span></div>
+  <div><b>هاتف المستأجر</b><span class="num">{{ object.tenant.phone }}</span></div>
+  {% if object.tenant.trade_license %}<div><b>الرخصة التجارية</b><span class="num">{{ object.tenant.trade_license }}</span></div>{% endif %}
+  {% if object.tenant.tax_number %}<div><b>الرقم الضريبي للمستأجر</b><span class="num">{{ object.tenant.tax_number }}</span></div>{% endif %}
+</div>
+<h6 class="fw-bold mt-3">بيانات العين المؤجرة</h6>
+<div class="kv">
+  <div><b>العقار</b><span>{{ object.unit.property.name }} ({{ object.unit.property.code }})</span></div>
+  <div><b>الوحدة</b><span>{{ object.unit.unit_number }} — {{ object.unit.get_unit_type_display }}</span></div>
+  <div><b>العنوان</b><span>{{ object.unit.property.city }} {{ object.unit.property.district }} {{ object.unit.property.address }}</span></div>
+  <div><b>المساحة</b><span>{{ object.unit.area_sqm|default:"—" }} م²</span></div>
+  <div><b>مدة العقد</b><span>{{ object.duration_months }} شهر</span></div>
+  <div><b>الفترة</b><span class="num">{{ object.start_date|date:"Y-m-d" }} → {{ object.end_date|date:"Y-m-d" }}</span></div>
+  <div><b>الإيجار السنوي</b><span class="num">{{ object.annual_rent|money }} {{ currency }}</span></div>
+  <div><b>مبلغ التأمين</b><span class="num">{{ object.security_deposit|money }} {{ currency }}</span></div>
+  <div><b>ضريبة القيمة المضافة</b><span>{{ object.tax_label }}</span></div>
+  <div><b>دورة السداد</b><span>{{ object.get_payment_interval_display }}</span></div>
+</div>
+<h6 class="fw-bold mt-3">جدول الدفعات</h6>
+<table class="table-print mb-3"><thead><tr><th>#</th><th>الاستحقاق</th><th>الإيجار</th><th>الضريبة</th><th>الإجمالي</th></tr></thead><tbody>
+{% for i in installments %}<tr><td>{{ i.seq }}</td><td class="num">{{ i.due_date|date:"Y-m-d" }}</td><td class="num">{{ i.base_amount|money }}</td><td class="num">{{ i.vat_amount|money }}</td><td class="num">{{ i.total|money }}</td></tr>{% endfor %}
+</tbody><tfoot><tr><th colspan="2">الإجمالي</th><th class="num">{{ object.total_rent|money }}</th><th class="num">{{ object.vat_total|money }}</th><th class="num">{{ object.grand_total|money }}</th></tr></tfoot></table>
+<h6 class="fw-bold">البنود والشروط</h6>
+<div class="terms">{{ object.terms }}</div>
+<div class="sig"><div>الطرف الأول (المؤجر)</div><div>الطرف الثاني (المستأجر)</div><div>شاهد / ختم الشركة</div></div>
+{% endblock %}

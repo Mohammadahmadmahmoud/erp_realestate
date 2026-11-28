@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}عمولة {{ object.broker }} {{ object.status|status_badge:object.get_status_display }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'accounting:commission_list' %}">العمولات</a>{% endblock %}
+{% block actions %}{{ object.actions_html }}{% endblock %}
+{% block content %}
+<div class="card-erp"><div class="card-b"><div class="dl-grid">
+<div><div class="k">السمسار</div><div class="v"><a href="{{ object.broker.get_absolute_url }}">{{ object.broker }}</a></div></div>
+<div><div class="k">العقد</div><div class="v"><a href="{{ object.contract.get_absolute_url }}">{{ object.contract.number }}</a></div></div>
+<div><div class="k">المبلغ</div><div class="v num fs-5">{{ object.amount|money }} {{ currency }}</div></div>
+<div><div class="k">تاريخ الدفع</div><div class="v num">{{ object.paid_date|date:"Y-m-d"|default:"—" }}</div></div></div>
+{% if object.payments.exists %}<hr><div class="k mb-2">سندات الصرف</div>{% for p in object.payments.all %}<div class="timeline-row"><a class="row-link" href="{{ p.get_absolute_url }}">{{ p.number }}</a>{{ p.status|status_badge:p.get_status_display }}</div>{% endfor %}{% endif %}</div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}{{ object.number }} — {{ object.category }} {{ object.payment_status|status_badge:object.get_payment_status_display }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:dashboard' %}">الرئيسية</a> / <a href="{% url 'maintenance:invoice_list' %}">فواتير الصيانة والخدمات</a>{% endblock %}
+{% block actions %}<a class="btn btn-outline-secondary" target="_blank" href="{% url 'maintenance:invoice_print' object.pk %}"><i class="bi bi-printer"></i> طباعة</a>
+<a class="btn btn-outline-secondary" href="{% url 'maintenance:invoice_update' object.pk %}"><i class="bi bi-pencil"></i> تعديل</a>
+{% if object.payment_status == 'unpaid' %}<a class="btn btn-gold" href="{% url 'accounting:payment_create' %}?invoice={{ object.pk }}"><i class="bi bi-cash-stack"></i> سداد الفاتورة</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="mini-stat"><div class="l">المبلغ</div><div class="v num">{{ object.amount|money }}</div></div></div><div class="col-md-4"><div class="mini-stat"><div class="l">الضريبة</div><div class="v num">{{ object.vat_amount|money }}</div></div></div><div class="col-md-4"><div class="mini-stat"><div class="l">الإجمالي</div><div class="v num">{{ object.total|money }} {{ currency }}</div></div></div></div>
+<div class="card-erp"><div class="card-b"><div class="dl-grid">
+  <div><div class="k">العقار / الوحدة</div><div class="v"><a href="{{ object.property.get_absolute_url }}">{{ object.property.name }}</a>{% if object.unit %} / {{ object.unit.unit_number }}{% endif %}</div></div>
+  <div><div class="k">المورد</div><div class="v">{{ object.vendor|default:"—" }}</div></div>
+  <div><div class="k">رقم فاتورة المورد / الحساب</div><div class="v num">{{ object.supplier_invoice_no|default:"—" }}</div></div>
+  <div><div class="k">تاريخ الفاتورة</div><div class="v num">{{ object.invoice_date|date:"Y-m-d" }}</div></div>
+  <div><div class="k">الاستحقاق</div><div class="v num">{{ object.due_date|date:"Y-m-d"|default:"—" }}</div></div>
+  <div><div class="k">فترة الفاتورة</div><div class="v num">{{ object.period_from|date:"Y-m-d"|default:"—" }} → {{ object.period_to|date:"Y-m-d"|default:"—" }}</div></div>
+  <div><div class="k">تُحمَّل على</div><div class="v">{{ object.get_charged_to_display }}</div></div>
+  <div><div class="k">طلب الصيانة</div><div class="v">{% if object.request %}<a href="{{ object.request.get_absolute_url }}">{{ object.request.number }}</a>{% else %}—{% endif %}</div></div>
+  <div><div class="k">المرفق</div><div class="v">{% if object.attachment %}<a href="{{ object.attachment.url }}" target="_blank"><i class="bi bi-paperclip"></i> عرض</a>{% else %}—{% endif %}</div></div>
+  {% if object.paid_date %}<div><div class="k">تاريخ السداد</div><div class="v num">{{ object.paid_date|date:"Y-m-d" }}</div></div>{% endif %}
+</div>{% if object.description %}<hr><div>{{ object.description }}</div>{% endif %}</div></div>
+{% endblock %}

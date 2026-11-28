@@ -1,0 +1,32 @@
+{% load static erp %}<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}طباعة{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'vendor/css/bootstrap.rtl.min.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/css/bootstrap-icons.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/erp.css' %}">
+<style>
+body{background:#e9edf3}
+.sheet{background:#fff;width:210mm;min-height:297mm;margin:20px auto;padding:16mm 16mm 14mm;box-shadow:0 10px 40px rgba(15,39,66,.15);position:relative}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold);padding-bottom:12px;margin-bottom:18px}
+.sheet-head .co{font-weight:700;font-size:1.25rem;color:var(--navy)}
+.doc-title{background:var(--navy);color:#fff;text-align:center;padding:8px;border-radius:8px;font-weight:700;font-size:1.15rem;margin-bottom:16px}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 24px;margin-bottom:14px}
+.kv div{display:flex;gap:8px;border-bottom:1px dotted #c9d2de;padding:4px 0}.kv b{color:#5a6a7f;min-width:110px;font-weight:600}
+.sig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px;text-align:center}.sig div{border-top:1px solid #333;padding-top:6px;font-size:.88rem}
+.terms{white-space:pre-line;font-size:.9rem;line-height:1.9}
+.table-print{width:100%;border-collapse:collapse;font-size:.85rem}.table-print th,.table-print td{border:1px solid #cfd6e0;padding:6px 8px;text-align:center}.table-print th{background:#f1f4f9}
+.toolbar{position:fixed;top:14px;inset-inline-start:14px;display:flex;gap:8px;z-index:10}
+.stamp{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:5rem;font-weight:800;color:rgba(196,58,58,.18);border:8px solid rgba(196,58,58,.18);padding:0 30px;border-radius:16px;pointer-events:none}
+@media print{body{background:#fff}.sheet{margin:0;box-shadow:none;width:auto;min-height:auto;padding:0}.toolbar{display:none}@page{size:A4;margin:14mm}}
+</style></head>
+<body>
+<div class="toolbar"><button class="btn btn-navy" onclick="window.print()"><i class="bi bi-printer"></i> طباعة</button><a class="btn btn-light" href="javascript:history.back()">رجوع</a></div>
+<div class="sheet">
+  <div class="sheet-head">
+    <div class="d-flex align-items-center gap-3">{% if company.logo %}<img src="{{ company.logo.url }}" style="height:54px" alt="">{% else %}<span class="brand-mark"><i class="bi bi-building-fill"></i></span>{% endif %}
+      <div><div class="co">{{ company.name }}</div><div class="small text-muted">{{ company.address }}{% if company.phone %} · {{ company.phone }}{% endif %}</div></div></div>
+    <div class="text-end small text-muted">{% if company.trn %}الرقم الضريبي: <span class="num">{{ company.trn }}</span><br>{% endif %}{% block docno %}{% endblock %}</div>
+  </div>
+  {% block body %}{% endblock %}
+</div>
+</body></html>

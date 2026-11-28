@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load erp %}
+{% block heading %}كشف حساب مالك{% endblock %}
+{% block crumbs %}<a href="{% url 'accounting:reports' %}">التقارير</a>{% endblock %}
+{% block content %}
+{% include "accounting/_report_form.html" %}
+{% if owner %}
+<div class="card-erp mb-3"><div class="card-b d-flex justify-content-between flex-wrap gap-2"><div><h4 class="mb-0" style="color:var(--navy)">{{ owner.name }}</h4><div class="sub">الفترة: <span class="num">{{ d_from|date:"Y-m-d" }} → {{ d_to|date:"Y-m-d" }}</span> · أتعاب الإدارة {{ owner.management_fee_percent }}%</div></div>
+<a class="btn btn-gold no-print" href="{% url 'accounting:payment_create' %}?owner={{ owner.pk }}"><i class="bi bi-cash-stack"></i> تحويل مستحقات للمالك</a></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">إجمالي المحصّل</div><div class="v num">{{ gross|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">ضريبة محصّلة</div><div class="v num">{{ vat|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">صافي الإيجار</div><div class="v num">{{ net_rent|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">أتعاب الإدارة</div><div class="v num text-danger">{{ fee|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">صيانة محمّلة</div><div class="v num text-danger">{{ maint_total|money }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="mini-stat"><div class="l">المستحق للمالك</div><div class="v num text-success">{{ due|money }}</div></div></div>
+</div>
+<div class="row g-3 mb-3"><div class="col-md-6"><div class="mini-stat"><div class="l">المحوَّل للمالك خلال الفترة</div><div class="v num">{{ paid_total|money }}</div></div></div><div class="col-md-6"><div class="mini-stat"><div class="l">الرصيد المتبقي للمالك</div><div class="v num">{{ balance|money }} {{ currency }}</div></div></div></div>
+<div class="card-erp mb-3"><div class="card-h"><h3>تفصيل التحصيل</h3></div><div class="table-wrap"><table class="table table-erp"><thead><tr><th>التاريخ</th><th>السند</th><th>المستأجر</th><th>الوحدة</th><th>المبلغ</th><th>الضريبة</th><th>الصافي</th></tr></thead><tbody>
+{% for l in lines %}<tr><td><span class="num">{{ l.a.receipt.date|date:"Y-m-d" }}</span></td><td>{{ l.a.receipt.number }}</td><td>{{ l.a.receipt.tenant }}</td><td>{{ l.a.installment.contract.unit }}</td><td><span class="num">{{ l.a.amount|money }}</span></td><td><span class="num">{{ l.vat|money }}</span></td><td><span class="num">{{ l.net|money }}</span></td></tr>{% empty %}<tr><td colspan="7"><div class="empty">لا يوجد تحصيل</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% if maint %}<div class="card-erp"><div class="card-h"><h3>فواتير صيانة محمّلة على المالك</h3></div><div class="table-wrap"><table class="table table-erp"><tbody>{% for m in maint %}<tr><td>{{ m.number }}</td><td>{{ m.category }}</td><td>{{ m.property.name }}</td><td><span class="num">{{ m.invoice_date|date:"Y-m-d" }}</span></td><td><span class="num">{{ m.total|money }}</span></td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% else %}<div class="card-erp"><div class="empty"><i class="bi bi-person-badge"></i>اختر المالك والفترة لعرض الكشف</div></div>{% endif %}
+{% endblock %}

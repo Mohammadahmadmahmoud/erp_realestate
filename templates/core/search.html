@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block heading %}نتائج البحث عن «{{ q }}»{% endblock %}
+{% block content %}
+{% for g in groups %}
+<div class="card-erp mb-3"><div class="card-h"><h3><i class="bi {{ g.icon }} me-2"></i>{{ g.title }}</h3></div><div class="card-b">
+  {% for o in g.items %}<div class="timeline-row"><a class="row-link" href="{{ o.get_absolute_url }}">{{ o }}</a></div>{% endfor %}
+</div></div>
+{% empty %}<div class="card-erp"><div class="empty"><i class="bi bi-search"></i>{% if q|length < 2 %}اكتب حرفين على الأقل للبحث{% else %}لا توجد نتائج مطابقة{% endif %}</div></div>{% endfor %}
+{% endblock %}

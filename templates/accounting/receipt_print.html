@@ -1,0 +1,22 @@
+{% extends "print/base_print.html" %}{% load erp %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block docno %}سند رقم: <b class="num">{{ object.number }}</b><br>التاريخ: <span class="num">{{ object.date|date:"Y-m-d" }}</span>{% endblock %}
+{% block body %}
+{% if object.status == 'cancelled' %}<div class="stamp">ملغي</div>{% endif %}
+<div class="doc-title">سند قبض</div>
+<div class="kv">
+  <div><b>استلمنا من</b><span>{{ object.tenant }}</span></div>
+  <div><b>المبلغ</b><span class="num fw-bold fs-5">{{ object.amount|money }} {{ currency }}</span></div>
+  <div style="grid-column:1/-1"><b>مبلغ وقدره</b><span>{{ object.amount|words }}</span></div>
+  <div><b>طريقة الدفع</b><span>{{ object.get_method_display }}</span></div>
+  <div><b>الغرض</b><span>{{ object.get_purpose_display }}</span></div>
+  {% if object.contract %}<div><b>العقد</b><span class="num">{{ object.contract.number }}</span></div><div><b>الوحدة</b><span>{{ object.contract.unit }}</span></div>{% endif %}
+  {% if object.bank_account %}<div><b>الحساب البنكي</b><span>{{ object.bank_account }}</span></div>{% endif %}
+  {% if object.reference_no %}<div><b>رقم الحوالة</b><span class="num">{{ object.reference_no }}</span></div>{% endif %}
+  {% if object.cheque_no %}<div><b>الشيك</b><span class="num">{{ object.cheque_no }} · {{ object.cheque_date|date:"Y-m-d" }}</span></div><div><b>بنك الشيك</b><span>{{ object.cheque_bank }}</span></div>{% endif %}
+</div>
+{% if object.notes %}<div class="mb-3"><b>البيان:</b> {{ object.notes }}</div>{% endif %}
+{% with allocs=object.allocations.all %}{% if allocs %}<h6 class="fw-bold">تفاصيل الدفعات</h6>
+<table class="table-print mb-3"><thead><tr><th>الدفعة</th><th>الاستحقاق</th><th>المبلغ المسدد</th></tr></thead><tbody>{% for a in allocs %}<tr><td>{{ a.installment.label|default:a.installment.seq }}</td><td class="num">{{ a.installment.due_date|date:"Y-m-d" }}</td><td class="num">{{ a.amount|money }}</td></tr>{% endfor %}</tbody></table>{% endif %}{% endwith %}
+<div class="sig"><div>المستلم / المحاسب</div><div>توقيع الدافع</div><div>الختم</div></div>
+{% endblock %}
