@@ -1,6 +1,10 @@
-Django>=5.0
-django-filter>=24.0
-whitenoise>=6.6
-num2words>=0.5.13
-Pillow>=10.0
-# optional for production: gunicorn, psycopg[binary]
+asgiref==3.13.0
+Django==5.2.19
+django-filter==26.2
+docopt==0.6.2
+gunicorn==27.0.1
+num2words==0.5.14
+pillow==13.0.0
+sqlparse==0.6.1
+tzdata==2026.6
+whitenoise==6.12.0
